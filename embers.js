@@ -17,7 +17,8 @@ function start(canvas) {
   const hero = document.querySelector(".hero");
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const narrow = matchMedia("(max-width: 760px)").matches;
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  const perf3d = window.perf3d;
+  renderer.setPixelRatio(perf3d.dpr());
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(55, 1, 0.1, 60);
@@ -36,6 +37,7 @@ function start(canvas) {
   geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
   geo.setAttribute("aSeed", new THREE.BufferAttribute(seed, 1));
   geo.setAttribute("aSize", new THREE.BufferAttribute(size, 1));
+  geo.setDrawRange(0, perf3d.count(N)); // light mode draws a share of the embers
 
   const uniforms = { uTime: { value: 0 }, uLift: { value: 0 }, uScroll: { value: 0 }, uPixel: { value: renderer.getPixelRatio() }, uWind: { value: new THREE.Vector2() } };
   const mat = new THREE.ShaderMaterial({
@@ -78,6 +80,7 @@ function start(canvas) {
   };
   addEventListener("resize", resize);
   resize();
+  perf3d.onLite(() => { renderer.setPixelRatio(1); uniforms.uPixel.value = 1; geo.setDrawRange(0, perf3d.count(N)); resize(); });
 
   const pointer = new THREE.Vector2();
   addEventListener("pointermove", e => pointer.set(e.clientX / innerWidth - 0.5, e.clientY / innerHeight - 0.5), { passive: true });

@@ -5,6 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Żar | Pizzeria neapolitańska, Wrocław Nadodrze</title>
 <meta name="description" content="Pizza neapolitańska z pieca opalanego drewnem. Zamów online z odbiorem albo dowozem po Nadodrzu.">
+<!-- link previews (Messenger, WhatsApp, LinkedIn, Useme): crawlers need absolute URLs -->
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://pv-webdev.github.io/pizzeria-zar/">
+<meta property="og:title" content="Żar | Pizzeria neapolitańska, Wrocław Nadodrze">
+<meta property="og:description" content="Pizza neapolitańska z pieca opalanego drewnem. Zamów online z odbiorem albo dowozem po Nadodrzu.">
+<meta property="og:image" content="https://pv-webdev.github.io/pizzeria-zar/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="pl_PL">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#1a0608">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2216%22 fill=%22%23c8321b%22/%3E%3Ctext x=%2216%22 y=%2222%22 font-family=%22Arial%22 font-weight=%22700%22 font-size=%2217%22 text-anchor=%22middle%22 fill=%22%23fbfaf7%22%3E%C5%BB%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://images.unsplash.com">
@@ -245,6 +255,32 @@ dialog.cart[open] { animation: slide .45s var(--ease); }
   .pizza img { height: 100%; aspect-ratio: auto; }
   .pizza-foot { flex-direction: row; align-items: center; }
 }
+
+/* build your own: 3D stage + topping toggles (pills, like the menu chips) */
+.builder { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 56px; align-items: center; }
+.stage { position: relative; aspect-ratio: 1; border-radius: var(--r-card); overflow: hidden; border: 1px solid var(--line); background: radial-gradient(70% 60% at 50% 60%, #4a1410, #1f0709 70%, var(--night)); touch-action: pan-y; }
+.stage canvas { display: block; width: 100%; height: 100%; cursor: grab; }
+.stage canvas:active { cursor: grabbing; }
+.stage img { width: 100%; height: 100%; object-fit: cover; }
+.stage-hint { position: absolute; inset: auto 0 16px; text-align: center; font-size: 14px; color: var(--muted); pointer-events: none; }
+.stage.flat .stage-hint { display: none; }
+.b-panel > p { margin-top: 16px; max-width: 48ch; }
+.tops { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 28px; }
+.tp { display: flex; align-items: center; gap: 12px; min-height: 50px; padding: 0 18px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); font: 500 15px/1.2 var(--body); text-align: left; cursor: pointer; transition: border-color .2s, background-color .2s, transform .25s var(--ease); }
+.tp:hover { border-color: var(--muted); }
+.tp:active { transform: scale(.97); }
+.tp .sw { flex: none; width: 14px; height: 14px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 2px rgb(255 255 255 / .14); }
+.tp .pr { margin-left: auto; color: var(--muted); font-size: 14px; white-space: nowrap; }
+.tp[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+.tp[aria-pressed="true"] .pr { color: var(--accent); }
+.tp:disabled { opacity: .4; cursor: not-allowed; }
+.b-count { margin-top: 14px; font-size: 14px; color: var(--muted); }
+.b-foot { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 22px; padding-top: 24px; border-top: 1px solid var(--line); }
+.b-price { margin-right: auto; font: 700 46px/1 var(--display); color: var(--accent); letter-spacing: -.02em; }
+.b-foot .btn-primary.done { background: var(--ink); color: var(--bg); }
+/* one column: the pizza sticks under the header while the toppings scroll past, so every tap is seen landing */
+@media (max-width: 1040px) { .builder { grid-template-columns: minmax(0, 1fr); gap: 28px; } .stage { position: sticky; top: 76px; z-index: 2; width: 100%; aspect-ratio: auto; height: min(42vh, 360px); box-shadow: 0 24px 40px -20px rgb(0 0 0 / .8); } }
+@media (max-width: 420px) { .tops { grid-template-columns: minmax(0, 1fr); } .b-foot .btn { flex: 1; } .b-price { width: 100%; } }
 [hidden] { display: none !important; }
 .top-actions { display: flex; align-items: center; gap: 10px; }
 .lang { display: inline-flex; align-items: center; gap: 6px; height: 44px; padding: 0 12px; border: 1.5px solid var(--line); border-radius: 999px; cursor: pointer; }
@@ -331,6 +367,26 @@ fieldset.seg { border: 0; margin-inline: 0; min-width: 0; }
         </div>
       </div>
       <div class="grid" id="menu-grid"></div>
+    </div>
+  </section>
+
+  <section id="kreator" aria-labelledby="b-title" data-depth>
+    <div class="wrap builder">
+      <div class="stage" data-stage>
+        <canvas data-builder3d role="img" data-i18n-attr="aria-label:b.alt"></canvas>
+        <p class="stage-hint" data-i18n="b.hint"></p>
+      </div>
+      <div class="b-panel">
+        <h2 id="b-title" data-i18n="b.title">Złóż swoją pizzę</h2>
+        <p class="muted" data-b-sub></p>
+        <div class="tops" role="group" data-i18n-attr="aria-label:b.tops" data-tops></div>
+        <p class="b-count" data-b-count aria-live="polite"></p>
+        <div class="b-foot">
+          <span class="b-price" data-b-price>32 zł</span>
+          <button class="btn btn-ghost" type="button" data-b-reset data-i18n="b.reset">Wyczyść</button>
+          <button class="btn btn-primary" type="button" data-b-add><i class="ph ph-plus" aria-hidden="true"></i><span data-i18n="b.add">Dodaj do koszyka</span></button>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -475,11 +531,12 @@ fieldset.seg { border: 0; margin-inline: 0; min-width: 0; }
   </form>
 </dialog>
 
-<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js" } }</script>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/" } }</script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.30/dist/lenis.min.js"></script>
 <script src="scroll3d.js" defer></script>
 <script src="fx.js" defer></script>
 <script type="module" src="embers.js"></script>
+<script type="module" src="builder3d.js"></script>
 <script src="tilt.js" defer></script>
 <script src="i18n.js"></script>
 <script>
@@ -501,6 +558,22 @@ const MENU = [
   { id: "funghi", name: "Funghi e cipolla", price: 37, tags: ["wege"], img: "1588315029754-2dd089d39a1a" },
 ];
 const byId = Object.fromEntries(MENU.map(p => [p.id, p]));
+
+/* build your own pizza: a base plus up to MAX_TOPS toppings; it goes to the cart as "own:salame+olive" */
+const BASE = 32, MAX_TOPS = 5, OWN_IMG = "1604068549290-dea0e4a305ca";
+const TOPS = {
+  salame: { price: 6, c: "#b3222c" }, prosciutto: { price: 8, c: "#e08a8f" }, cipolla: { price: 3, c: "#b05a8a" }, funghi: { price: 4, c: "#dcc6a6" },
+  olive: { price: 4, c: "#2a2520" }, peperoncino: { price: 3, c: "#3d8b2a" }, pomodorini: { price: 4, c: "#e0301e" }, rucola: { price: 4, c: "#5a9a35" },
+};
+function item(id) {
+  if (byId[id]) return byId[id];
+  const m = /^own:([a-z+]*)$/.exec(id);
+  if (!m) return null;
+  const tops = m[1] ? m[1].split("+") : [];
+  if (tops.length > MAX_TOPS || !tops.every(k => TOPS[k])) return null;
+  return { id, tops, img: OWN_IMG, price: BASE + tops.reduce((s, k) => s + TOPS[k].price, 0) };
+}
+const nameOf = (p, tr = t) => (p.tops ? `${tr("b.name")} (${p.tops.length ? p.tops.map(k => tr("top." + k)).join(", ") : tr("b.plain")})` : p.name);
 const zl = n => `${n} zł`;
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -519,10 +592,10 @@ const tPl = (key, vars = {}) => I18N.pl[key].replace(/\{(\w+)\}/g, (_, k) => var
 /* cart state, kept between visits */
 let cart = {};
 try { cart = JSON.parse(localStorage.getItem("zar-cart")) || {}; } catch { cart = {}; }
-for (const id in cart) if (!byId[id] || !(cart[id] > 0)) delete cart[id];
+for (const id in cart) if (!item(id) || !(cart[id] > 0)) delete cart[id];
 const save = () => { try { localStorage.setItem("zar-cart", JSON.stringify(cart)); } catch {} };
 const itemsCount = () => Object.values(cart).reduce((a, b) => a + b, 0);
-const subtotal = () => Object.entries(cart).reduce((s, [id, q]) => s + byId[id].price * q, 0);
+const subtotal = () => Object.entries(cart).reduce((s, [id, q]) => s + item(id).price * q, 0);
 const mode = () => $('input[name="mode"]:checked').value;
 const fee = () => (mode() === "delivery" && subtotal() > 0 && subtotal() < FREE_FROM ? DELIVERY_FEE : 0);
 
@@ -606,14 +679,14 @@ function render() {
   $("[data-bar-total]").textContent = zl(total);
   $("[data-bar]").classList.toggle("show", n > 0);
   $("[data-lines]").innerHTML = Object.entries(cart).map(([id, q]) => {
-    const p = byId[id];
+    const p = item(id), name = nameOf(p);
     return `<div class="line">
       <img src="${img(p.img, 120)}" alt="" width="56" height="56">
-      <div><strong>${p.name}</strong><small>${t("line.each", { p: zl(p.price) })}</small></div>
+      <div><strong>${name}</strong><small>${t("line.each", { p: zl(p.price) })}</small></div>
       <div class="qty">
-        <button class="icon-btn" type="button" data-dec="${id}" aria-label="${t("line.dec", { name: p.name })}"><i class="ph ph-minus" aria-hidden="true"></i></button>
-        <output aria-label="${t("line.qty", { name: p.name })}">${q}</output>
-        <button class="icon-btn" type="button" data-inc="${id}" aria-label="${t("line.inc", { name: p.name })}"><i class="ph ph-plus" aria-hidden="true"></i></button>
+        <button class="icon-btn" type="button" data-dec="${id}" aria-label="${t("line.dec", { name })}"><i class="ph ph-minus" aria-hidden="true"></i></button>
+        <output aria-label="${t("line.qty", { name })}">${q}</output>
+        <button class="icon-btn" type="button" data-inc="${id}" aria-label="${t("line.inc", { name })}"><i class="ph ph-plus" aria-hidden="true"></i></button>
       </div>
     </div>`;
   }).join("");
@@ -679,7 +752,7 @@ form.addEventListener("submit", e => {
   const time = f.time.value === "asap" ? tPl("slot.asap") : tPl("slot.at", { t: f.time.value });
   const msg = [
     "Zamówienie ze strony Żar",
-    ...Object.entries(cart).map(([id, q]) => `${q} × ${byId[id].name} (${zl(byId[id].price * q)})`),
+    ...Object.entries(cart).map(([id, q]) => `${q} × ${nameOf(item(id), tPl)} (${zl(item(id).price * q)})`),
     mode() === "delivery" ? `Dowóz: ${f.address.value.trim()} (${fee() ? zl(fee()) : "gratis"})` : "Odbiór osobisty",
     `Godzina: ${time}`,
     `Razem: ${zl(subtotal() + fee())}`,
@@ -693,6 +766,44 @@ form.addEventListener("submit", e => {
   form.reset();
   $("[data-sent]").hidden = false;
   render();
+});
+
+/* builder panel; builder3d.js listens to the same events and drops the toppings on the 3D pizza */
+let tops = (window.pizzaTops = []);
+function paintBuilder() {
+  const full = tops.length >= MAX_TOPS;
+  $("[data-tops]").innerHTML = Object.entries(TOPS).map(([k, v]) => {
+    const on = tops.includes(k);
+    return `<button class="tp" type="button" data-top="${k}" aria-pressed="${on}" style="--c:${v.c}"${full && !on ? " disabled" : ""}><span class="sw" aria-hidden="true"></span>${t("top." + k)}<span class="pr">+${zl(v.price)}</span></button>`;
+  }).join("");
+  $("[data-b-sub]").textContent = t("b.sub", { base: BASE, max: MAX_TOPS });
+  $("[data-b-price]").textContent = zl(item(ownId()).price);
+  $("[data-b-count]").textContent = full ? t("b.max", { max: MAX_TOPS }) : t("b.count", { n: tops.length, max: MAX_TOPS });
+}
+const ownId = () => "own:" + Object.keys(TOPS).filter(k => tops.includes(k)).join("+");
+function setTops(next) {
+  tops = window.pizzaTops = next;
+  paintBuilder();
+  dispatchEvent(new CustomEvent("pizza:tops", { detail: tops }));
+}
+$("[data-tops]").addEventListener("click", e => {
+  const b = e.target.closest("[data-top]");
+  if (!b || b.disabled) return;
+  const k = b.dataset.top;
+  setTops(tops.includes(k) ? tops.filter(x => x !== k) : [...tops, k]);
+  $(`[data-top="${k}"]`).focus(); // the buttons are redrawn; keep keyboard focus on the same one
+});
+$("[data-b-reset]").addEventListener("click", () => setTops([]));
+$("[data-b-add]").addEventListener("click", e => {
+  const id = ownId(), btn = e.currentTarget;
+  cart[id] = (cart[id] || 0) + 1;
+  save(); render();
+  dispatchEvent(new CustomEvent("pizza:added"));
+  btn.classList.add("done");
+  btn.innerHTML = `<i class="ph ph-check" aria-hidden="true"></i><span data-i18n="added">${t("added")}</span>`;
+  clearTimeout(btn._t);
+  btn._t = setTimeout(() => { btn.classList.remove("done"); btn.innerHTML = `<i class="ph ph-plus" aria-hidden="true"></i><span data-i18n="b.add">${t("b.add")}</span>`; }, 1200);
+  $$("[data-count]").forEach(c => { c.classList.remove("bump"); void c.offsetWidth; c.classList.add("bump"); });
 });
 
 /* apply language to static text, then re-render dynamic parts */
@@ -709,7 +820,7 @@ function applyLang(code) {
     const [attr, key] = pair.split(":");
     el.setAttribute(attr, t(key));
   }));
-  renderMenu(); paintStatus(); fillSlots(); render();
+  renderMenu(); paintBuilder(); paintStatus(); fillSlots(); render();
   if (!errEl.hidden) validate();
 }
 $("#lang").addEventListener("change", e => applyLang(e.target.value));
