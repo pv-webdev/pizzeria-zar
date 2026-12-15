@@ -79,18 +79,17 @@ function start(canvas) {
   resize();
 
   const pointer = new THREE.Vector2();
-  if (!reduce) addEventListener("pointermove", e => pointer.set(e.clientX / innerWidth - 0.5, e.clientY / innerHeight - 0.5), { passive: true });
+  addEventListener("pointermove", e => pointer.set(e.clientX / innerWidth - 0.5, e.clientY / innerHeight - 0.5), { passive: true });
 
   const t0 = performance.now();
   const frame = () => {
-    uniforms.uTime.value = (performance.now() - t0) / 1000;
+    uniforms.uTime.value = ((performance.now() - t0) / 1000) * (reduce ? 0.55 : 1); // calmer, not frozen, with reduced motion
     uniforms.uWind.value.x += (pointer.x - uniforms.uWind.value.x) * 0.03;
     camera.position.x += (pointer.x * 1.2 - camera.position.x) * 0.04;   // parallax gives the depth away
     camera.position.y += (-pointer.y * 0.6 - camera.position.y) * 0.04;
     camera.lookAt(1.5, 0, 0);
     renderer.render(scene, camera);
   };
-  if (reduce) { uniforms.uTime.value = 7; camera.lookAt(1.5, 0, 0); renderer.render(scene, camera); return; }
   // only animate while the hero is on screen
   new IntersectionObserver(([e]) => renderer.setAnimationLoop(e.isIntersecting ? frame : null)).observe(host);
 }

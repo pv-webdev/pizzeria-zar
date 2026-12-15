@@ -202,7 +202,7 @@ dialog.cart[open] { animation: slide .45s var(--ease); }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  *, *::before, *::after { animation: none !important; transition: none !important; }
+  *, *::before, *::after { animation: none !important; transition: none !important; } [data-tilt] { transition: transform .5s var(--ease) !important; }
 }
 
 @media (max-width: 1040px) {
