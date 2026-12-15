@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Żar | Pizzeria neapolitańska, Wrocław Nadodrze</title>
+<meta name="description" content="Pizza neapolitańska z pieca opalanego drewnem. Zamów online z odbiorem albo dowozem po Nadodrzu.">
+<meta name="theme-color" content="#111712">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2216%22 fill=%22%23c8321b%22/%3E%3Ctext x=%2216%22 y=%2222%22 font-family=%22Arial%22 font-weight=%22700%22 font-size=%2217%22 text-anchor=%22middle%22 fill=%22%23fbfaf7%22%3E%C5%BB%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://images.unsplash.com">
+<link rel="preload" as="image" href="https://images.unsplash.com/photo-1579751626657-72bc17010498?w=1800&h=1200&fit=crop&q=80&auto=format">
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=clash-display@600,700&display=swap">
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600&display=swap">
+<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
+<!-- Clash Display and General Sans have no Cyrillic: UA and RU switch to Geologica and Onest; fonts download only when used -->
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geologica:wght@600;700&family=Onest:wght@400;500;600&display=swap">
+<style>
+:root {
+  --bg: #eef0eb; --surface: #f8f9f6; --ink: #17201a; --muted: #4f5a52; --line: #d3d8d0;
+  --accent: #c8321b; --accent-ink: #fbfaf7; --accent-soft: #f4ddd6;
+  --night: #0f1310; --on-night: #f3f1ec;
+  --display: "Clash Display", system-ui, sans-serif;
+  --body: "General Sans", system-ui, sans-serif;
+  --r-card: 20px; --r-input: 12px;
+  --ease: cubic-bezier(.16, 1, .3, 1);
+  color-scheme: light dark;
+}
+:root:lang(uk), :root:lang(ru) { --display: "Geologica", system-ui, sans-serif; --body: "Onest", system-ui, sans-serif; }
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #111712; --surface: #19211b; --ink: #e8ece6; --muted: #a3ada5; --line: #2c362e;
+    --accent: #ff6a4d; --accent-ink: #141a15; --accent-soft: #34201a;
+  }
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 76px; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 17px/1.6 var(--body); -webkit-font-smoothing: antialiased; }
+img { display: block; max-width: 100%; }
+a { color: inherit; }
+h1, h2, h3 { font-family: var(--display); font-weight: 600; letter-spacing: -.01em; line-height: 1.05; margin: 0; }
+h2 { font-size: clamp(34px, 4.4vw, 56px); }
+p { margin: 0; }
+.wrap { width: min(1240px, 100% - 48px); margin-inline: auto; }
+.muted { color: var(--muted); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+/* buttons: pill; cards and photos: 20px; inputs: 12px */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 22px; border-radius: 999px; border: 1.5px solid transparent; font: 600 16px/1 var(--body); text-decoration: none; cursor: pointer; white-space: nowrap; transition: transform .25s var(--ease), background-color .2s, color .2s, border-color .2s; }
+.btn:active { transform: scale(.97); }
+.btn-primary { background: var(--accent); color: var(--accent-ink); }
+.btn-primary:hover { filter: brightness(1.08); }
+.btn-ghost { border-color: currentColor; background: transparent; color: inherit; }
+.btn-ghost:hover { background: color-mix(in srgb, currentColor 10%, transparent); }
+.btn i { font-size: 20px; }
+
+/* header */
+.top { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
+.top .wrap { display: flex; align-items: center; gap: 32px; height: 64px; }
+.logo { display: flex; align-items: center; gap: 10px; font: 700 24px/1 var(--display); text-decoration: none; }
+.logo-mark { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font-size: 20px; }
+.nav { display: flex; gap: 26px; margin-right: auto; }
+.nav a { text-decoration: none; font-weight: 500; color: var(--muted); }
+.nav a:hover { color: var(--ink); }
+.cart-btn { position: relative; min-height: 44px; padding: 0 18px; }
+.cart-count { display: inline-grid; place-items: center; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 999px; background: var(--accent-ink); color: var(--accent); font-size: 13px; font-weight: 600; }
+.bump { animation: bump .45s var(--ease); }
+@keyframes bump { 40% { transform: scale(1.25); } }
+
+/* hero */
+.hero { position: relative; isolation: isolate; overflow: hidden; background: var(--night); color: var(--on-night); min-height: min(calc(100dvh - 64px), 820px); display: grid; align-items: end; }
+.hero-bg { position: absolute; inset: 0 0 0 22%; z-index: -2; width: 78%; height: 100%; object-fit: cover; object-position: 50% 60%; }
+.hero::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, var(--night) 22%, rgb(15 19 16 / .55) 48%, rgb(15 19 16 / 0) 75%), linear-gradient(0deg, rgb(15 19 16 / .7), transparent 45%); }
+.hero-inner { padding-block: 72px 80px; max-width: 1240px; }
+.hero-copy { max-width: 720px; }
+.eyebrow { display: block; margin-bottom: 18px; font-size: 13px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: #ffb09e; }
+.hero h1 { font-size: clamp(46px, 6vw, 84px); line-height: 1.02; }
+.hero h1 em { display: block; }
+.hero h1 em { font-style: normal; color: #ff7a5e; }
+.hero p { margin-top: 22px; max-width: 470px; font-size: 19px; color: rgb(243 241 236 / .86); }
+.hero .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 34px; }
+.hero .btn-primary { background: #ff6a4d; color: #141a15; }
+
+/* menu */
+section { padding-block: 104px; }
+.menu-head { display: grid; gap: 22px; margin-bottom: 40px; }
+.menu-head p { max-width: 58ch; }
+.chips { display: flex; flex-wrap: wrap; gap: 10px; }
+.chip { min-height: 42px; padding: 0 18px; border-radius: 999px; border: 1.5px solid var(--line); background: transparent; color: var(--ink); font: 500 15px/1 var(--body); cursor: pointer; transition: background-color .2s, border-color .2s, color .2s; }
+.chip:hover { border-color: var(--ink); }
+.chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+.grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px; }
+.pizza { display: flex; flex-direction: column; background: var(--surface); border-radius: var(--r-card); overflow: hidden; border: 1px solid var(--line); transition: transform .35s var(--ease); }
+.pizza:hover { transform: translateY(-4px); }
+.pizza img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; transition: transform .6s var(--ease); }
+.pizza:hover img { transform: scale(1.04); }
+.pizza .ph-wrap { overflow: hidden; }
+.pizza-body { display: flex; flex-direction: column; gap: 8px; padding: 18px 18px 20px; flex: 1; }
+.pizza h3 { font-size: 24px; }
+.pizza p { font-size: 15px; line-height: 1.5; color: var(--muted); flex: 1; }
+.pizza-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; }
+.price { font: 600 22px/1 var(--display); }
+.add { min-height: 42px; padding: 0 16px; font-size: 15px; }
+.add.done { background: var(--ink); color: var(--bg); }
+.tag-hot { color: var(--accent); font-size: 18px; vertical-align: 2px; }
+.empty-filter { grid-column: 1 / -1; padding: 48px; text-align: center; color: var(--muted); }
+
+/* why it tastes different: bento */
+.bento { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(250px, auto)); gap: 18px; margin-top: 44px; }
+.cell { position: relative; overflow: hidden; border-radius: var(--r-card); padding: 28px; display: flex; flex-direction: column; justify-content: flex-end; gap: 10px; background: var(--surface); border: 1px solid var(--line); }
+.cell .big { font: 700 clamp(52px, 5.4vw, 76px)/.9 var(--display); letter-spacing: -.02em; }
+.cell p { color: var(--muted); max-width: 34ch; }
+.cell-photo { grid-row: span 2; grid-column: span 2; color: var(--on-night); border: 0; padding: 36px; }
+.cell-photo img, .cell-wide img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
+.cell-photo::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg, rgb(15 19 16 / .85), rgb(15 19 16 / .1) 60%); }
+.cell-photo h3 { font-size: clamp(30px, 3vw, 42px); max-width: 15ch; }
+.cell-photo p { color: rgb(243 241 236 / .85); }
+.cell, .cell-photo, .cell-wide { isolation: isolate; }
+.cell-accent { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.cell-accent p { color: color-mix(in srgb, var(--accent-ink) 85%, transparent); }
+.cell-wide { grid-column: span 2; color: var(--on-night); border: 0; }
+.cell-wide::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgb(15 19 16 / .88) 35%, rgb(15 19 16 / .2)); }
+.cell-wide p { color: rgb(243 241 236 / .85); }
+
+/* lunch band */
+.lunch { padding-block: 0; }
+.lunch-band { display: flex; align-items: center; justify-content: space-between; gap: 32px; flex-wrap: wrap; padding: 44px 48px; border-radius: var(--r-card); background: var(--accent-soft); }
+.lunch-band h2 { font-size: clamp(30px, 3.4vw, 44px); }
+.lunch-band p { margin-top: 10px; color: var(--muted); }
+.lunch-price { font: 700 clamp(64px, 8vw, 112px)/.85 var(--display); color: var(--accent); letter-spacing: -.03em; }
+
+/* place */
+.place { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 64px; align-items: center; }
+.place img { width: 100%; height: clamp(360px, 46vw, 560px); object-fit: cover; border-radius: var(--r-card); }
+.status { display: inline-flex; align-items: center; gap: 10px; margin-top: 18px; font-weight: 600; }
+.status::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: #9aa39c; }
+.status.open::before { background: #2f9e5b; box-shadow: 0 0 0 4px rgb(47 158 91 / .18); }
+.hours { margin: 30px 0 0; display: grid; grid-template-columns: auto 1fr; gap: 10px 40px; max-width: 360px; }
+.hours dt { color: var(--muted); }
+.hours dd { margin: 0; font-weight: 600; text-align: right; }
+.contact { display: grid; gap: 10px; margin-top: 30px; padding-top: 26px; border-top: 1px solid var(--line); }
+.contact a, .contact span { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 500; }
+.contact i { font-size: 22px; color: var(--accent); }
+
+footer { padding: 40px 0 120px; border-top: 1px solid var(--line); color: var(--muted); font-size: 15px; }
+footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+
+/* cart dialog */
+dialog.cart { margin: 0 0 0 auto; width: min(460px, 100%); max-width: 100%; height: 100dvh; max-height: 100dvh; padding: 0; border: 0; background: var(--surface); color: var(--ink); }
+dialog.cart::backdrop { background: rgb(10 12 10 / .55); }
+dialog.cart[open] { animation: slide .45s var(--ease); }
+@keyframes slide { from { transform: translateX(40px); opacity: 0; } }
+.cart-inner { display: flex; flex-direction: column; height: 100%; }
+.cart-head { display: flex; align-items: center; justify-content: space-between; padding: 20px 24px; border-bottom: 1px solid var(--line); }
+.cart-head h2 { font-size: 28px; }
+.icon-btn { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; border: 1.5px solid var(--line); background: transparent; color: var(--ink); cursor: pointer; font-size: 20px; }
+.icon-btn:hover { border-color: var(--ink); }
+.cart-body { flex: 1; overflow-y: auto; padding: 8px 24px 24px; }
+.line { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.line img { width: 56px; height: 56px; border-radius: 12px; object-fit: cover; }
+.line strong { display: block; font-weight: 600; }
+.line small { color: var(--muted); font-size: 14px; }
+.qty { display: flex; align-items: center; gap: 4px; }
+.qty button { width: 34px; height: 34px; font-size: 16px; }
+.qty output { min-width: 22px; text-align: center; font-weight: 600; }
+.cart-empty { display: grid; justify-items: center; gap: 14px; padding: 64px 12px; text-align: center; color: var(--muted); }
+.cart-empty i { font-size: 48px; color: var(--accent); }
+.seg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 5px; margin-top: 22px; border-radius: 999px; background: var(--bg); }
+.seg label { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; border-radius: 999px; font-weight: 600; cursor: pointer; }
+.seg input { position: absolute; opacity: 0; pointer-events: none; }
+.seg label:has(input:checked) { background: var(--surface); box-shadow: 0 1px 6px rgb(23 32 26 / .14); }
+.seg label:has(input:focus-visible) { outline: 3px solid var(--accent); }
+.field { display: grid; gap: 6px; margin-top: 16px; }
+.field label { font-weight: 600; font-size: 15px; }
+.field input, .field select, .field textarea { width: 100%; min-height: 48px; padding: 12px 14px; border-radius: var(--r-input); border: 1.5px solid var(--line); background: var(--bg); color: var(--ink); font: inherit; }
+.field textarea { min-height: 76px; resize: vertical; }
+.field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: var(--accent); }
+.field [aria-invalid="true"] { border-color: var(--accent); }
+.hint { font-size: 14px; color: var(--muted); }
+.cart-foot { padding: 18px 24px 22px; border-top: 1px solid var(--line); background: var(--surface); }
+.sum { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; margin-bottom: 14px; }
+.sum dt { color: var(--muted); }
+.sum dd { margin: 0; text-align: right; }
+.sum .total { font: 600 22px/1.3 var(--display); color: var(--ink); }
+.form-error { margin-bottom: 12px; padding: 12px 14px; border-radius: var(--r-input); background: var(--accent-soft); color: var(--ink); font-weight: 500; font-size: 15px; }
+.cart-foot .btn { width: 100%; }
+.sent { display: grid; justify-items: center; gap: 12px; padding: 56px 12px; text-align: center; }
+.sent i { font-size: 52px; color: #2f9e5b; }
+.sent h3 { font-size: 28px; }
+
+/* mobile cart bar */
+.bar { display: none; }
+
+/* reveal */
+@media (prefers-reduced-motion: no-preference) {
+  [data-reveal] { opacity: 0; transform: translateY(24px); transition: opacity .8s var(--ease), transform .8s var(--ease); }
+  [data-reveal].in { opacity: 1; transform: none; }
+  .hero-copy > * { animation: rise .9s var(--ease) both; }
+  .hero-copy > :nth-child(2) { animation-delay: .08s; }
+  .hero-copy > :nth-child(3) { animation-delay: .16s; }
+  .hero-copy > :nth-child(4) { animation-delay: .24s; }
+  @keyframes rise { from { opacity: 0; transform: translateY(22px); } }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+@media (max-width: 1040px) {
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: none; }
+  .cell-photo { grid-row: auto; min-height: 420px; }
+  .place { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+}
+@media (max-width: 760px) {
+  body { font-size: 16px; }
+  .wrap { width: min(1240px, 100% - 32px); }
+  .nav { display: none; }
+  .top .wrap { justify-content: space-between; }
+  section { padding-block: 72px; }
+  .hero { min-height: min(calc(100dvh - 64px), 760px); }
+  .hero-bg { inset: 0; width: 100%; object-position: 55% 30%; }
+  .hero::before { background: linear-gradient(0deg, var(--night) 30%, rgb(15 19 16 / .6) 60%, rgb(15 19 16 / .15)); }
+  .hero-inner { padding-block: 48px 40px; }
+  .hero p { font-size: 17px; }
+  .hero .actions .btn { flex: 1; }
+  .grid { gap: 14px; }
+  .pizza-body { padding: 14px; }
+  .pizza h3 { font-size: 20px; }
+  .pizza p { font-size: 14px; }
+  .pizza-foot { flex-direction: column; align-items: stretch; }
+  .bento { grid-template-columns: minmax(0, 1fr); }
+  .cell-photo, .cell-wide { grid-column: auto; }
+  .cell { min-height: 200px; }
+  .lunch-band { padding: 32px 26px; }
+  .bar { position: fixed; z-index: 15; left: 12px; right: 12px; bottom: 12px; display: none; }
+  .bar.show { display: block; }
+  .bar .btn { width: 100%; min-height: 56px; justify-content: space-between; box-shadow: 0 10px 30px rgb(15 19 16 / .3); }
+}
+@media (max-width: 420px) {
+  .grid { grid-template-columns: minmax(0, 1fr); }
+  .pizza { flex-direction: row; }
+  .pizza .ph-wrap { width: 120px; flex: none; }
+  .pizza img { height: 100%; aspect-ratio: auto; }
+  .pizza-foot { flex-direction: row; align-items: center; }
+}
+[hidden] { display: none !important; }
+.top-actions { display: flex; align-items: center; gap: 10px; }
+.lang { display: inline-flex; align-items: center; gap: 6px; height: 44px; padding: 0 12px; border: 1.5px solid var(--line); border-radius: 999px; cursor: pointer; }
+.lang:hover { border-color: var(--ink); }
+.lang:focus-within { outline: 3px solid var(--accent); outline-offset: 2px; }
+.lang i { font-size: 18px; }
+.lang select { appearance: none; -webkit-appearance: none; border: 0; background: transparent; color: inherit; font: 600 15px/1 var(--body); cursor: pointer; outline: none; }
+.lang option { color: #17201a; background: #f8f9f6; }
+fieldset.seg { border: 0; margin-inline: 0; min-width: 0; }
+@media (max-width: 760px) {
+  .top .wrap { gap: 10px; }
+  .cart-btn { padding: 0 14px; }
+  .lang { padding: 0 10px; }
+}
+@media (max-width: 380px) {
+  .cart-btn > span:not(.cart-count) { display: none; }
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="#"><span class="logo-mark" aria-hidden="true"><i class="ph ph-fire"></i></span>Żar</a>
+    <nav class="nav" data-i18n-attr="aria-label:nav.label">
+      <a href="#menu" data-i18n="nav.menu">Menu</a>
+      <a href="#ciasto" data-i18n="nav.dough">Ciasto i piec</a>
+      <a href="#lunch" data-i18n="nav.lunch">Lunch</a>
+      <a href="#lokal" data-i18n="nav.place">Lokal</a>
+    </nav>
+    <div class="top-actions">
+      <label class="lang">
+        <i class="ph ph-globe" aria-hidden="true"></i>
+        <span class="sr-only" data-i18n="lang.label">Język</span>
+        <select id="lang">
+          <option value="pl" lang="pl">PL</option>
+          <option value="en" lang="en">EN</option>
+          <option value="uk" lang="uk">UA</option>
+          <option value="ru" lang="ru">RU</option>
+        </select>
+      </label>
+      <button class="btn btn-primary cart-btn" type="button" data-open-cart data-i18n-attr="aria-label:cart.open">
+        <i class="ph ph-shopping-bag" aria-hidden="true"></i><span data-i18n="cart">Koszyk</span><span class="cart-count" data-count>0</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="hero" aria-labelledby="hero-title">
+    <img class="hero-bg" src="https://images.unsplash.com/photo-1579751626657-72bc17010498?w=1800&h=1200&fit=crop&q=80&auto=format" data-i18n-attr="alt:hero.alt" alt="" width="1800" height="1200" fetchpriority="high">
+    <div class="wrap hero-inner">
+      <div class="hero-copy">
+        <span class="eyebrow" data-i18n="hero.eyebrow">Pizzeria neapolitańska, Wrocław Nadodrze</span>
+        <h1 id="hero-title" data-i18n-html="hero.title">Pizza z ognia <em>w 90 sekund</em></h1>
+        <p data-i18n="hero.sub">Ciasto dojrzewa 48 godzin, piec opalany bukiem grzeje do 450°C. Odbiór na miejscu albo dowóz po Nadodrzu.</p>
+        <div class="actions">
+          <a class="btn btn-primary" href="#menu"><i class="ph ph-pizza" aria-hidden="true"></i><span data-i18n="hero.order">Zamów online</span></a>
+          <a class="btn btn-ghost" href="#lokal" data-i18n="hero.hours">Godziny i adres</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="menu" aria-labelledby="menu-title">
+    <div class="wrap">
+      <div class="menu-head" data-reveal>
+        <h2 id="menu-title" data-i18n="menu.title">Menu</h2>
+        <p class="muted" data-i18n="menu.sub">Wszystkie pizze mają 32 cm.</p>
+        <div class="chips" role="group" data-i18n-attr="aria-label:menu.filter">
+          <button class="chip" type="button" data-filter="all" aria-pressed="true" data-i18n="f.all">Wszystkie</button>
+          <button class="chip" type="button" data-filter="klasyczne" aria-pressed="false" data-i18n="f.classic">Klasyczne</button>
+          <button class="chip" type="button" data-filter="wege" aria-pressed="false" data-i18n="f.veg">Wegetariańskie</button>
+          <button class="chip" type="button" data-filter="ostre" aria-pressed="false" data-i18n="f.hot">Ostre</button>
+        </div>
+      </div>
+      <div class="grid" id="menu-grid"></div>
+    </div>
+  </section>
+
+  <section id="ciasto" aria-labelledby="ciasto-title">
+    <div class="wrap">
+      <h2 id="ciasto-title" data-reveal data-i18n="why.title">Skąd ten smak</h2>
+      <div class="bento">
+        <div class="cell cell-photo" data-reveal>
+          <img src="https://images.unsplash.com/photo-1541745537411-b8046dc6d66c?w=1100&h=1100&fit=crop&q=80&auto=format" data-i18n-attr="alt:why.img1" alt="" loading="lazy" width="1100" height="1100">
+          <h3 data-i18n="why.lead.h">Robimy jedną rzecz: pizzę neapolitańską</h3>
+          <p data-i18n="why.lead.p"></p>
+        </div>
+        <div class="cell" data-reveal>
+          <span class="big">48 h</span>
+          <p data-i18n="why.48"></p>
+        </div>
+        <div class="cell cell-accent" data-reveal>
+          <span class="big">450°C</span>
+          <p data-i18n="why.450"></p>
+        </div>
+        <div class="cell cell-wide" data-reveal>
+          <img src="https://images.unsplash.com/photo-1600028068383-ea11a7a101f3?w=1100&h=600&fit=crop&q=80&auto=format" data-i18n-attr="alt:why.img2" alt="" loading="lazy" width="1100" height="600">
+          <span class="big">90 s</span>
+          <p data-i18n="why.90"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="lunch" class="lunch" aria-labelledby="lunch-title">
+    <div class="wrap">
+      <div class="lunch-band" data-reveal>
+        <div>
+          <h2 id="lunch-title" data-i18n="lunch.title">Lunch: pizza i lemoniada</h2>
+          <p data-i18n="lunch.sub"></p>
+        </div>
+        <span class="lunch-price" data-i18n-attr="aria-label:lunch.aria">36 zł</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="lokal" aria-labelledby="lokal-title">
+    <div class="wrap place">
+      <img src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=1200&h=1000&fit=crop&q=80&auto=format" data-i18n-attr="alt:place.alt" alt="" loading="lazy" width="1200" height="1000" data-reveal>
+      <div data-reveal>
+        <h2 id="lokal-title">ul. Ceglana 14, Nadodrze</h2>
+        <p class="status" data-status role="status"></p>
+        <dl class="hours">
+          <dt data-i18n="hours.mon">Poniedziałek</dt><dd data-i18n="hours.closed">zamknięte</dd>
+          <dt data-i18n="hours.tue">Wtorek-czwartek</dt><dd>12:00-22:00</dd>
+          <dt data-i18n="hours.fri">Piątek-sobota</dt><dd>12:00-23:00</dd>
+          <dt data-i18n="hours.sun">Niedziela</dt><dd>13:00-21:00</dd>
+        </dl>
+        <div class="contact">
+          <a href="tel:+48713000000"><i class="ph ph-phone" aria-hidden="true"></i>+48 71 300 00 00</a>
+          <span><i class="ph ph-moped" aria-hidden="true"></i><span data-i18n="c.delivery"></span></span>
+          <span><i class="ph ph-clock" aria-hidden="true"></i><span data-i18n="c.last"></span></span>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span data-i18n="footer.copy">© Żar, pizzeria neapolitańska</span>
+    <span data-i18n="footer.demo"></span>
+  </div>
+</footer>
+
+<div class="bar" data-bar>
+  <button class="btn btn-primary" type="button" data-open-cart>
+    <span><i class="ph ph-shopping-bag" aria-hidden="true"></i> <span data-i18n="cart">Koszyk</span> (<span data-count>0</span>)</span>
+    <span data-bar-total>0 zł</span>
+  </button>
+</div>
+
+<dialog class="cart" aria-labelledby="cart-title">
+  <form class="cart-inner" novalidate>
+    <div class="cart-head">
+      <h2 id="cart-title" data-i18n="cart.title">Twoje zamówienie</h2>
+      <button class="icon-btn" type="button" data-close data-i18n-attr="aria-label:cart.close"><i class="ph ph-x" aria-hidden="true"></i></button>
+    </div>
+
+    <div class="cart-body">
+      <div data-lines></div>
+
+      <div class="cart-empty" data-empty hidden>
+        <i class="ph ph-pizza" aria-hidden="true"></i>
+        <p data-i18n="cart.empty">Koszyk jest pusty.</p>
+        <button class="btn btn-ghost" type="button" data-close data-goto-menu data-i18n="cart.pick">Wybierz pizzę</button>
+      </div>
+
+      <div class="sent" data-sent hidden>
+        <i class="ph ph-check-circle" aria-hidden="true"></i>
+        <h3 data-i18n="sent.title">Zamówienie gotowe</h3>
+        <p class="muted" data-i18n="sent.p"></p>
+        <button class="btn btn-ghost" type="button" data-close data-i18n="close">Zamknij</button>
+      </div>
+
+      <div data-details>
+        <fieldset class="seg">
+          <legend class="sr-only" data-i18n="mode.legend">Sposób odbioru</legend>
+          <label><input type="radio" name="mode" value="pickup" checked><i class="ph ph-storefront" aria-hidden="true"></i><span data-i18n="mode.pickup">Odbiór</span></label>
+          <label><input type="radio" name="mode" value="delivery"><i class="ph ph-moped" aria-hidden="true"></i><span data-i18n="mode.delivery">Dowóz</span></label>
+        </fieldset>
+
+        <div class="field" data-address hidden>
+          <label for="f-address" data-i18n="f.address">Adres dostawy</label>
+          <input id="f-address" name="address" autocomplete="street-address" aria-describedby="h-address">
+          <span class="hint" id="h-address" data-i18n="f.addressHint"></span>
+        </div>
+        <div class="field">
+          <label for="f-name" data-i18n="f.name">Imię</label>
+          <input id="f-name" name="name" autocomplete="given-name">
+        </div>
+        <div class="field">
+          <label for="f-phone" data-i18n="f.phone">Telefon</label>
+          <input id="f-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" aria-describedby="h-phone">
+          <span class="hint" id="h-phone" data-i18n="f.phoneHint"></span>
+        </div>
+        <div class="field">
+          <label for="f-time" data-i18n="f.time">Godzina</label>
+          <select id="f-time" name="time"></select>
+        </div>
+        <div class="field">
+          <label for="f-notes" data-i18n="f.notes">Uwagi (opcjonalnie)</label>
+          <textarea id="f-notes" name="notes" data-i18n-attr="placeholder:f.notesPh"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="cart-foot" data-foot>
+      <p class="form-error" data-error role="alert" hidden></p>
+      <dl class="sum">
+        <dt data-i18n="sum.pizzas">Pizze</dt><dd data-subtotal>0 zł</dd>
+        <dt data-i18n="sum.delivery">Dowóz</dt><dd data-fee>0 zł</dd>
+        <dt class="total" data-i18n="sum.total">Razem</dt><dd class="total" data-total>0 zł</dd>
+      </dl>
+      <button class="btn btn-primary" type="submit"><i class="ph ph-whatsapp-logo" aria-hidden="true"></i><span data-i18n="submit">Wyślij zamówienie</span></button>
+    </div>
+  </form>
+</dialog>
+
+<script src="i18n.js"></script>
+<script>
+// shortcut: empty number opens WhatsApp's contact picker; set the pizzeria's number (e.g. "48713000000") for a real client
+const WHATSAPP_NUMBER = "";
+const DELIVERY_FEE = 9, FREE_FROM = 80, MIN_DELIVERY = 45, LAST_ORDER_MIN = 30;
+// day index from Date.getDay(): 0 = Sunday; null = closed
+const HOURS = { 0: [13, 21], 1: null, 2: [12, 22], 3: [12, 22], 4: [12, 22], 5: [12, 23], 6: [12, 23] };
+
+const img = (id, w = 600) => `https://images.unsplash.com/photo-${id}?w=${w}&h=${w}&fit=crop&q=75&auto=format`;
+const MENU = [
+  { id: "margherita", name: "Margherita", price: 34, tags: ["klasyczne", "wege"], img: "1604068549290-dea0e4a305ca" },
+  { id: "bufala", name: "Bufala", price: 42, tags: ["klasyczne", "wege"], img: "1595854341625-f33ee10dbf94" },
+  { id: "diavola", name: "Diavola", price: 39, tags: ["klasyczne", "ostre"], img: "1628840042765-356cda07504e" },
+  { id: "salame-olive", name: "Salame e olive", price: 40, tags: ["ostre"], img: "1458642849426-cfb724f15ef7" },
+  { id: "parma", name: "Parma e rucola", price: 46, tags: [], img: "1528137871618-79d2761e3fd5" },
+  { id: "spinaci", name: "Spinaci", price: 38, tags: ["wege"], img: "1593560708920-61dd98c46a4e" },
+  { id: "formaggi", name: "Quattro formaggi", price: 43, tags: ["wege"], img: "1620374645498-af6bd681a0bd" },
+  { id: "funghi", name: "Funghi e cipolla", price: 37, tags: ["wege"], img: "1588315029754-2dd089d39a1a" },
+];
+const byId = Object.fromEntries(MENU.map(p => [p.id, p]));
+const zl = n => `${n} zł`;
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+
+/* language: saved choice, else browser language, else Polish */
+const LANGS = Object.keys(I18N);
+let lang = (() => {
+  try { const s = localStorage.getItem("zar-lang"); if (LANGS.includes(s)) return s; } catch {}
+  for (const l of navigator.languages || []) { const c = l.slice(0, 2).toLowerCase(); if (LANGS.includes(c)) return c; }
+  return "pl";
+})();
+const t = (key, vars = {}) => (I18N[lang][key] ?? I18N.pl[key] ?? key).replace(/\{(\w+)\}/g, (_, k) => vars[k]);
+// order goes to Polish staff, so the WhatsApp message always uses Polish
+const tPl = (key, vars = {}) => I18N.pl[key].replace(/\{(\w+)\}/g, (_, k) => vars[k]);
+
+/* cart state, kept between visits */
+let cart = {};
+try { cart = JSON.parse(localStorage.getItem("zar-cart")) || {}; } catch { cart = {}; }
+for (const id in cart) if (!byId[id] || !(cart[id] > 0)) delete cart[id];
+const save = () => { try { localStorage.setItem("zar-cart", JSON.stringify(cart)); } catch {} };
+const itemsCount = () => Object.values(cart).reduce((a, b) => a + b, 0);
+const subtotal = () => Object.entries(cart).reduce((s, [id, q]) => s + byId[id].price * q, 0);
+const mode = () => $('input[name="mode"]:checked').value;
+const fee = () => (mode() === "delivery" && subtotal() > 0 && subtotal() < FREE_FROM ? DELIVERY_FEE : 0);
+
+/* menu */
+const grid = $("#menu-grid");
+const addLabel = done => `<i class="ph ph-${done ? "check" : "plus"}" aria-hidden="true"></i>${t(done ? "added" : "add")}`;
+function renderMenu() {
+  const filter = $('.chip[aria-pressed="true"]').dataset.filter;
+  grid.innerHTML = MENU.map(p => `
+    <article class="pizza" data-tags="${p.tags.join(" ")}"${filter === "all" || p.tags.includes(filter) ? "" : " hidden"}>
+      <div class="ph-wrap"><img src="${img(p.img)}" alt="Pizza ${p.name}" loading="lazy" width="600" height="600"></div>
+      <div class="pizza-body">
+        <h3>${p.name}${p.tags.includes("ostre") ? ` <i class="ph ph-pepper tag-hot" role="img" aria-label="${t("hot.aria")}"></i>` : ""}</h3>
+        <p>${t("desc." + p.id)}</p>
+        <div class="pizza-foot">
+          <span class="price">${zl(p.price)}</span>
+          <button class="btn btn-primary add" type="button" data-add="${p.id}" aria-label="${t("add.aria", { name: p.name })}">${addLabel(false)}</button>
+        </div>
+      </div>
+    </article>`).join("") + `<p class="empty-filter" hidden>${t("menu.none")}</p>`;
+}
+$$(".chip").forEach(chip => chip.addEventListener("click", () => {
+  const f = chip.dataset.filter;
+  $$(".chip").forEach(c => c.setAttribute("aria-pressed", String(c === chip)));
+  let shown = 0;
+  $$(".pizza", grid).forEach(card => {
+    const ok = f === "all" || card.dataset.tags.split(" ").includes(f);
+    card.hidden = !ok; shown += ok;
+  });
+  $(".empty-filter", grid).hidden = shown > 0;
+}));
+grid.addEventListener("click", e => {
+  const btn = e.target.closest("[data-add]");
+  if (!btn) return;
+  cart[btn.dataset.add] = (cart[btn.dataset.add] || 0) + 1;
+  save(); render();
+  btn.classList.add("done");
+  btn.innerHTML = addLabel(true);
+  clearTimeout(btn._t);
+  btn._t = setTimeout(() => { btn.classList.remove("done"); btn.innerHTML = addLabel(false); }, 1200);
+  $$("[data-count]").forEach(c => { c.classList.remove("bump"); void c.offsetWidth; c.classList.add("bump"); });
+});
+
+/* opening hours */
+const pad = n => String(n).padStart(2, "0");
+const hhmm = m => `${pad(Math.floor(m / 60))}:${pad(m % 60)}`;
+function statusText(now = new Date(), tr = t) {
+  const h = HOURS[now.getDay()], mins = now.getHours() * 60 + now.getMinutes();
+  if (h && mins >= h[0] * 60 && mins < h[1] * 60) return { open: true, text: tr("status.open", { t: hhmm(h[1] * 60) }) };
+  for (let i = 0; i < 8; i++) {
+    const d = new Date(now); d.setDate(now.getDate() + i);
+    const dh = HOURS[d.getDay()];
+    if (!dh || (i === 0 && mins >= dh[0] * 60)) continue;
+    const when = i === 0 ? tr("when.today") : i === 1 ? tr("when.tomorrow") : tr("day." + d.getDay());
+    return { open: false, text: tr("status.closedAt", { when, t: hhmm(dh[0] * 60) }) };
+  }
+  return { open: false, text: tr("status.closed") };
+}
+function slots(now = new Date()) {
+  const h = HOURS[now.getDay()];
+  if (!h) return [];
+  const mins = now.getHours() * 60 + now.getMinutes();
+  const last = h[1] * 60 - LAST_ORDER_MIN;
+  if (mins > last) return [];
+  const out = [];
+  if (mins >= h[0] * 60) out.push({ value: "asap", key: "slot.asap" });
+  for (let m = Math.max(h[0] * 60 + 30, Math.ceil((mins + 45) / 15) * 15); m <= h[1] * 60 - 15; m += 15) out.push({ value: hhmm(m), key: "slot.at" });
+  return out;
+}
+function paintStatus() {
+  const s = statusText(), el = $("[data-status]");
+  el.textContent = s.text;
+  el.classList.toggle("open", s.open);
+}
+
+/* cart drawer */
+const dlg = $("dialog.cart"), form = $("form", dlg);
+function render() {
+  const n = itemsCount(), sub = subtotal(), total = sub + fee();
+  $$("[data-count]").forEach(c => (c.textContent = n));
+  $("[data-bar-total]").textContent = zl(total);
+  $("[data-bar]").classList.toggle("show", n > 0);
+  $("[data-lines]").innerHTML = Object.entries(cart).map(([id, q]) => {
+    const p = byId[id];
+    return `<div class="line">
+      <img src="${img(p.img, 120)}" alt="" width="56" height="56">
+      <div><strong>${p.name}</strong><small>${t("line.each", { p: zl(p.price) })}</small></div>
+      <div class="qty">
+        <button class="icon-btn" type="button" data-dec="${id}" aria-label="${t("line.dec", { name: p.name })}"><i class="ph ph-minus" aria-hidden="true"></i></button>
+        <output aria-label="${t("line.qty", { name: p.name })}">${q}</output>
+        <button class="icon-btn" type="button" data-inc="${id}" aria-label="${t("line.inc", { name: p.name })}"><i class="ph ph-plus" aria-hidden="true"></i></button>
+      </div>
+    </div>`;
+  }).join("");
+  const sent = !$("[data-sent]").hidden;
+  $("[data-empty]").hidden = n > 0 || sent;
+  $("[data-details]").hidden = n === 0;
+  $("[data-foot]").hidden = n === 0;
+  $("[data-address]").hidden = mode() !== "delivery";
+  $("[data-subtotal]").textContent = zl(sub);
+  $("[data-fee]").textContent = mode() === "delivery" ? (fee() ? zl(fee()) : t("sum.free")) : t("sum.pickup");
+  $("[data-total]").textContent = zl(total);
+}
+function fillSlots() {
+  const sel = $("#f-time"), prev = sel.value, list = slots();
+  sel.innerHTML = list.length
+    ? list.map(s => `<option value="${s.value}">${t(s.key, { t: s.value })}</option>`).join("")
+    : `<option value="">${t("slot.none")}</option>`;
+  if (list.some(s => s.value === prev)) sel.value = prev;
+}
+$$("[data-open-cart]").forEach(b => b.addEventListener("click", () => {
+  $("[data-sent]").hidden = true;
+  fillSlots(); render(); hideError();
+  dlg.showModal();
+}));
+dlg.addEventListener("click", e => {
+  if (e.target === dlg) return dlg.close();
+  if (e.target.closest("[data-close]")) {
+    dlg.close();
+    if (e.target.closest("[data-goto-menu]")) $("#menu").scrollIntoView();
+    return;
+  }
+  const inc = e.target.closest("[data-inc]"), dec = e.target.closest("[data-dec]");
+  if (inc) cart[inc.dataset.inc]++;
+  if (dec && --cart[dec.dataset.dec] <= 0) delete cart[dec.dataset.dec];
+  if (inc || dec) { save(); render(); }
+});
+form.addEventListener("change", e => { if (e.target.name === "mode") { render(); hideError(); } });
+
+const errEl = $("[data-error]");
+function hideError() { errEl.hidden = true; $$("[aria-invalid]", form).forEach(el => el.removeAttribute("aria-invalid")); }
+function fail(msg, field) {
+  errEl.textContent = msg; errEl.hidden = false;
+  if (field) { field.setAttribute("aria-invalid", "true"); field.focus(); }
+  return false;
+}
+function validate() {
+  hideError();
+  if (!itemsCount()) return fail(t("cart.empty"));
+  const f = form.elements;
+  if (mode() === "delivery") {
+    if (!f.address.value.trim()) return fail(t("err.address"), f.address);
+    if (subtotal() < MIN_DELIVERY) return fail(t("err.min", { n: MIN_DELIVERY }));
+  }
+  if (!f.name.value.trim()) return fail(t("err.name"), f.name);
+  if (!/^\+?[\d\s()-]{9,20}$/.test(f.phone.value.trim())) return fail(t("err.phone"), f.phone);
+  if (!f.time.value) return fail(t("err.closed", { status: statusText().text }), f.time);
+  return true;
+}
+form.addEventListener("submit", e => {
+  e.preventDefault();
+  if (!validate()) return;
+  const f = form.elements;
+  const time = f.time.value === "asap" ? tPl("slot.asap") : tPl("slot.at", { t: f.time.value });
+  const msg = [
+    "Zamówienie ze strony Żar",
+    ...Object.entries(cart).map(([id, q]) => `${q} × ${byId[id].name} (${zl(byId[id].price * q)})`),
+    mode() === "delivery" ? `Dowóz: ${f.address.value.trim()} (${fee() ? zl(fee()) : "gratis"})` : "Odbiór osobisty",
+    `Godzina: ${time}`,
+    `Razem: ${zl(subtotal() + fee())}`,
+    `Imię: ${f.name.value.trim()}`,
+    `Telefon: ${f.phone.value.trim()}`,
+    f.notes.value.trim() && `Uwagi: ${f.notes.value.trim()}`,
+    lang !== "pl" && `Język klienta: ${lang === "uk" ? "UA" : lang.toUpperCase()}`,
+  ].filter(Boolean).join("\n");
+  window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
+  cart = {}; save();
+  form.reset();
+  $("[data-sent]").hidden = false;
+  render();
+});
+
+/* apply language to static text, then re-render dynamic parts */
+function applyLang(code) {
+  lang = code;
+  try { localStorage.setItem("zar-lang", code); } catch {}
+  document.documentElement.lang = code;
+  document.title = t("meta.title");
+  $('meta[name="description"]').content = t("meta.desc");
+  $("#lang").value = code;
+  $$("[data-i18n]").forEach(el => (el.textContent = t(el.dataset.i18n)));
+  $$("[data-i18n-html]").forEach(el => (el.innerHTML = t(el.dataset.i18nHtml)));
+  $$("[data-i18n-attr]").forEach(el => el.dataset.i18nAttr.split(",").forEach(pair => {
+    const [attr, key] = pair.split(":");
+    el.setAttribute(attr, t(key));
+  }));
+  renderMenu(); paintStatus(); fillSlots(); render();
+  if (!errEl.hidden) validate();
+}
+$("#lang").addEventListener("change", e => applyLang(e.target.value));
+
+/* reveal on scroll */
+const io = new IntersectionObserver(entries => entries.forEach(en => {
+  if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); }
+}), { threshold: .15 });
+$$("[data-reveal]").forEach(el => io.observe(el));
+
+applyLang(lang);
+setInterval(paintStatus, 60000);
+</script>
+</body>
+</html>
