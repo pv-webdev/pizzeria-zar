@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Żar | Pizzeria neapolitańska, Wrocław Nadodrze</title>
 <meta name="description" content="Pizza neapolitańska z pieca opalanego drewnem. Zamów online z odbiorem albo dowozem po Nadodrzu.">
-<meta name="theme-color" content="#111712">
+<meta name="theme-color" content="#1a0608">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2216%22 fill=%22%23c8321b%22/%3E%3Ctext x=%2216%22 y=%2222%22 font-family=%22Arial%22 font-weight=%22700%22 font-size=%2217%22 text-anchor=%22middle%22 fill=%22%23fbfaf7%22%3E%C5%BB%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://images.unsplash.com">
 <link rel="preload" as="image" href="https://images.unsplash.com/photo-1579751626657-72bc17010498?w=1800&h=1200&fit=crop&q=80&auto=format">
@@ -16,23 +16,18 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geologica:wght@600;700&family=Onest:wght@400;500;600&display=swap">
 <style>
+/* One deep theme: wine and saffron, like embers in a wood oven */
 :root {
-  --bg: #eef0eb; --surface: #f8f9f6; --ink: #17201a; --muted: #4f5a52; --line: #d3d8d0;
-  --accent: #c8321b; --accent-ink: #fbfaf7; --accent-soft: #f4ddd6;
-  --night: #0f1310; --on-night: #f3f1ec;
+  --bg: #1a0608; --surface: #25090d; --ink: #f7ead9; --muted: #c9a99a; --line: #43171c;
+  --accent: #ffb23e; --accent-ink: #1a0608; --accent-soft: #3d1a10;
+  --night: #120304; --on-night: #f7ead9;
   --display: "Clash Display", system-ui, sans-serif;
   --body: "General Sans", system-ui, sans-serif;
   --r-card: 20px; --r-input: 12px;
   --ease: cubic-bezier(.16, 1, .3, 1);
-  color-scheme: light dark;
+  color-scheme: dark;
 }
 :root:lang(uk), :root:lang(ru) { --display: "Geologica", system-ui, sans-serif; --body: "Onest", system-ui, sans-serif; }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #111712; --surface: #19211b; --ink: #e8ece6; --muted: #a3ada5; --line: #2c362e;
-    --accent: #ff6a4d; --accent-ink: #141a15; --accent-soft: #34201a;
-  }
-}
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; scroll-padding-top: 76px; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 400 17px/1.6 var(--body); -webkit-font-smoothing: antialiased; }
@@ -71,16 +66,19 @@ p { margin: 0; }
 /* hero */
 .hero { position: relative; isolation: isolate; overflow: hidden; background: var(--night); color: var(--on-night); min-height: min(calc(100dvh - 64px), 820px); display: grid; align-items: end; }
 .hero-bg { position: absolute; inset: 0 0 0 22%; z-index: -2; width: 78%; height: 100%; object-fit: cover; object-position: 50% 60%; }
-.hero::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, var(--night) 22%, rgb(15 19 16 / .55) 48%, rgb(15 19 16 / 0) 75%), linear-gradient(0deg, rgb(15 19 16 / .7), transparent 45%); }
+.hero::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, var(--night) 22%, rgb(18 3 4 / .55) 48%, rgb(18 3 4 / 0) 75%), linear-gradient(0deg, rgb(18 3 4 / .7), transparent 45%); }
 .hero-inner { padding-block: 72px 80px; max-width: 1240px; }
 .hero-copy { max-width: 720px; }
-.eyebrow { display: block; margin-bottom: 18px; font-size: 13px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: #ffb09e; }
+.eyebrow { display: block; margin-bottom: 18px; font-size: 13px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: #ffc978; }
 .hero h1 { font-size: clamp(46px, 6vw, 84px); line-height: 1.02; }
 .hero h1 em { display: block; }
-.hero h1 em { font-style: normal; color: #ff7a5e; }
+.hero h1 em { font-style: normal; color: var(--accent); }
 .hero p { margin-top: 22px; max-width: 470px; font-size: 19px; color: rgb(243 241 236 / .86); }
 .hero .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 34px; }
-.hero .btn-primary { background: #ff6a4d; color: #141a15; }
+.hero .btn-primary { background: var(--accent); color: var(--accent-ink); }
+[data-tilt] { transition: transform .5s var(--ease); will-change: transform; }
+.embers { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; pointer-events: none; }
+.hero-inner { position: relative; z-index: 1; }
 
 /* menu */
 section { padding-block: 104px; }
@@ -113,14 +111,14 @@ section { padding-block: 104px; }
 .cell p { color: var(--muted); max-width: 34ch; }
 .cell-photo { grid-row: span 2; grid-column: span 2; color: var(--on-night); border: 0; padding: 36px; }
 .cell-photo img, .cell-wide img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
-.cell-photo::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg, rgb(15 19 16 / .85), rgb(15 19 16 / .1) 60%); }
+.cell-photo::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg, rgb(18 3 4 / .85), rgb(18 3 4 / .1) 60%); }
 .cell-photo h3 { font-size: clamp(30px, 3vw, 42px); max-width: 15ch; }
 .cell-photo p { color: rgb(243 241 236 / .85); }
 .cell, .cell-photo, .cell-wide { isolation: isolate; }
 .cell-accent { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .cell-accent p { color: color-mix(in srgb, var(--accent-ink) 85%, transparent); }
 .cell-wide { grid-column: span 2; color: var(--on-night); border: 0; }
-.cell-wide::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgb(15 19 16 / .88) 35%, rgb(15 19 16 / .2)); }
+.cell-wide::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgb(18 3 4 / .88) 35%, rgb(18 3 4 / .2)); }
 .cell-wide p { color: rgb(243 241 236 / .85); }
 
 /* lunch band */
@@ -148,7 +146,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
 
 /* cart dialog */
 dialog.cart { margin: 0 0 0 auto; width: min(460px, 100%); max-width: 100%; height: 100dvh; max-height: 100dvh; padding: 0; border: 0; background: var(--surface); color: var(--ink); }
-dialog.cart::backdrop { background: rgb(10 12 10 / .55); }
+dialog.cart::backdrop { background: rgb(18 3 4 / .55); }
 dialog.cart[open] { animation: slide .45s var(--ease); }
 @keyframes slide { from { transform: translateX(40px); opacity: 0; } }
 .cart-inner { display: flex; flex-direction: column; height: 100%; }
@@ -169,7 +167,7 @@ dialog.cart[open] { animation: slide .45s var(--ease); }
 .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 5px; margin-top: 22px; border-radius: 999px; background: var(--bg); }
 .seg label { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; border-radius: 999px; font-weight: 600; cursor: pointer; }
 .seg input { position: absolute; opacity: 0; pointer-events: none; }
-.seg label:has(input:checked) { background: var(--surface); box-shadow: 0 1px 6px rgb(23 32 26 / .14); }
+.seg label:has(input:checked) { background: var(--surface); box-shadow: 0 1px 6px rgb(0 0 0 / .14); }
 .seg label:has(input:focus-visible) { outline: 3px solid var(--accent); }
 .field { display: grid; gap: 6px; margin-top: 16px; }
 .field label { font-weight: 600; font-size: 15px; }
@@ -221,7 +219,7 @@ dialog.cart[open] { animation: slide .45s var(--ease); }
   section { padding-block: 72px; }
   .hero { min-height: min(calc(100dvh - 64px), 760px); }
   .hero-bg { inset: 0; width: 100%; object-position: 55% 30%; }
-  .hero::before { background: linear-gradient(0deg, var(--night) 30%, rgb(15 19 16 / .6) 60%, rgb(15 19 16 / .15)); }
+  .hero::before { background: linear-gradient(0deg, var(--night) 30%, rgb(18 3 4 / .6) 60%, rgb(18 3 4 / .15)); }
   .hero-inner { padding-block: 48px 40px; }
   .hero p { font-size: 17px; }
   .hero .actions .btn { flex: 1; }
@@ -236,7 +234,7 @@ dialog.cart[open] { animation: slide .45s var(--ease); }
   .lunch-band { padding: 32px 26px; }
   .bar { position: fixed; z-index: 15; left: 12px; right: 12px; bottom: 12px; display: none; }
   .bar.show { display: block; }
-  .bar .btn { width: 100%; min-height: 56px; justify-content: space-between; box-shadow: 0 10px 30px rgb(15 19 16 / .3); }
+  .bar .btn { width: 100%; min-height: 56px; justify-content: space-between; box-shadow: 0 10px 30px rgb(18 3 4 / .3); }
 }
 @media (max-width: 420px) {
   .grid { grid-template-columns: minmax(0, 1fr); }
@@ -295,6 +293,7 @@ fieldset.seg { border: 0; margin-inline: 0; min-width: 0; }
 
 <main>
   <section class="hero" aria-labelledby="hero-title">
+    <canvas class="embers" data-3d aria-hidden="true"></canvas>
     <img class="hero-bg" src="https://images.unsplash.com/photo-1579751626657-72bc17010498?w=1800&h=1200&fit=crop&q=80&auto=format" data-i18n-attr="alt:hero.alt" alt="" width="1800" height="1200" fetchpriority="high">
     <div class="wrap hero-inner">
       <div class="hero-copy">
@@ -329,20 +328,20 @@ fieldset.seg { border: 0; margin-inline: 0; min-width: 0; }
     <div class="wrap">
       <h2 id="ciasto-title" data-reveal data-i18n="why.title">Skąd ten smak</h2>
       <div class="bento">
-        <div class="cell cell-photo" data-reveal>
+        <div class="cell cell-photo" data-reveal data-tilt="4">
           <img src="https://images.unsplash.com/photo-1541745537411-b8046dc6d66c?w=1100&h=1100&fit=crop&q=80&auto=format" data-i18n-attr="alt:why.img1" alt="" loading="lazy" width="1100" height="1100">
           <h3 data-i18n="why.lead.h">Robimy jedną rzecz: pizzę neapolitańską</h3>
           <p data-i18n="why.lead.p"></p>
         </div>
-        <div class="cell" data-reveal>
+        <div class="cell" data-reveal data-tilt="6">
           <span class="big">48 h</span>
           <p data-i18n="why.48"></p>
         </div>
-        <div class="cell cell-accent" data-reveal>
+        <div class="cell cell-accent" data-reveal data-tilt="6">
           <span class="big">450°C</span>
           <p data-i18n="why.450"></p>
         </div>
-        <div class="cell cell-wide" data-reveal>
+        <div class="cell cell-wide" data-reveal data-tilt="4">
           <img src="https://images.unsplash.com/photo-1600028068383-ea11a7a101f3?w=1100&h=600&fit=crop&q=80&auto=format" data-i18n-attr="alt:why.img2" alt="" loading="lazy" width="1100" height="600">
           <span class="big">90 s</span>
           <p data-i18n="why.90"></p>
@@ -466,6 +465,9 @@ fieldset.seg { border: 0; margin-inline: 0; min-width: 0; }
   </form>
 </dialog>
 
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js" } }</script>
+<script type="module" src="embers.js"></script>
+<script src="tilt.js" defer></script>
 <script src="i18n.js"></script>
 <script>
 // shortcut: empty number opens WhatsApp's contact picker; set the pizzeria's number (e.g. "48713000000") for a real client
@@ -517,7 +519,7 @@ const addLabel = done => `<i class="ph ph-${done ? "check" : "plus"}" aria-hidde
 function renderMenu() {
   const filter = $('.chip[aria-pressed="true"]').dataset.filter;
   grid.innerHTML = MENU.map(p => `
-    <article class="pizza" data-tags="${p.tags.join(" ")}"${filter === "all" || p.tags.includes(filter) ? "" : " hidden"}>
+    <article class="pizza" data-tilt="7" data-tags="${p.tags.join(" ")}"${filter === "all" || p.tags.includes(filter) ? "" : " hidden"}>
       <div class="ph-wrap"><img src="${img(p.img)}" alt="Pizza ${p.name}" loading="lazy" width="600" height="600"></div>
       <div class="pizza-body">
         <h3>${p.name}${p.tags.includes("ostre") ? ` <i class="ph ph-pepper tag-hot" role="img" aria-label="${t("hot.aria")}"></i>` : ""}</h3>
