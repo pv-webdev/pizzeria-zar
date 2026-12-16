@@ -99,9 +99,9 @@ function start(canvas) {
 
   // dough: a lathe profile with the puffy cornicione
   const prof = [new THREE.Vector2(0, 0), new THREE.Vector2(1.5, 0)];
-  for (let i = 0; i <= 16; i++) {
-    const an = Math.PI * (i / 16);
-    prof.push(new THREE.Vector2(1.34 + Math.cos(an) * 0.16, 0.062 * (i / 16) + Math.sin(an) * 0.19));
+  for (let i = 0; i <= 32; i++) {
+    const an = Math.PI * (i / 32);
+    prof.push(new THREE.Vector2(1.34 + Math.cos(an) * 0.16, 0.062 * (i / 32) + Math.sin(an) * 0.19));
   }
   prof.push(new THREE.Vector2(0, 0.062));
   // golden crust with charred "leopard" spots on top of the rim; the oven swaps raw for baked under the dome.
@@ -134,13 +134,23 @@ function start(canvas) {
   });
   const dough = { raw: doughTex(false), baked: doughTex(true) };
   const doughMat = new THREE.MeshStandardMaterial({ map: dough.raw, roughness: 0.72 });
-  const doughGeo = new THREE.LatheGeometry(prof, 160);
+  const doughGeo = new THREE.LatheGeometry(prof, perf3d.lite ? 200 : 320);
   { // hand-stretched: the rim swells and dips a little all the way round (whole-number waves, so the seam closes)
-    const pos = doughGeo.attributes.position, v = new THREE.Vector3();
+    const pos = doughGeo.attributes.position, v = new THREE.Vector3(), r = rng(57);
+    const blisters = Array.from({ length: 70 }, () => ({ a: r() * Math.PI * 2, y: 0.11 + r() * 0.13, s: 0.04 + r() * 0.07, amp: 0.006 + r() ** 2 * 0.022 }));
     for (let i = 0; i < pos.count; i++) {
       v.fromBufferAttribute(pos, i);
-      if (Math.hypot(v.x, v.z) < 1.22) continue; // the flat middle stays under the sauce (it poked through in wedges)
-      const an = Math.atan2(v.z, v.x), w = 1 + 0.018 * Math.sin(an * 5 + 1.3) + 0.01 * Math.sin(an * 11 + 0.4) + 0.006 * Math.sin(an * 23);
+      const rad = Math.hypot(v.x, v.z);
+      if (rad < 1.22) continue; // the flat middle stays under the sauce (it poked through in wedges)
+      const an = Math.atan2(v.z, v.x);
+      let bulge = 0; // air pockets puff the rim out in round bumps
+      for (const b of blisters) {
+        const da = ((an - b.a + Math.PI * 3) % (Math.PI * 2)) - Math.PI, dy = v.y - b.y;
+        bulge += b.amp * Math.exp(-(da * da) / (b.s * b.s) - (dy * dy) / 0.0025);
+      }
+      const dr = rad - 1.34, dy0 = v.y - 0.05, len = Math.hypot(dr, dy0) || 1, nr = rad + (dr / len) * bulge;
+      v.set(v.x * nr / rad, v.y + (dy0 / len) * bulge, v.z * nr / rad);
+      const w = 1 + 0.018 * Math.sin(an * 5 + 1.3) + 0.01 * Math.sin(an * 11 + 0.4) + 0.006 * Math.sin(an * 23);
       pos.setXYZ(i, v.x * w, v.y * w ** 2, v.z * w);
     }
     doughGeo.computeVertexNormals();
@@ -161,6 +171,23 @@ function start(canvas) {
   const crust = new THREE.Mesh(doughGeo, doughMat);
   crust.castShadow = true;
   pizza.add(crust);
+
+  const leafTex = (base, light, vein, veins = true) => { // drawn in the leaf shape's own units (its UVs), +-0.2
+    const t = tex(256, 256, g => {
+      g.setTransform(256 / 0.4, 0, 0, -256 / 0.4, 128, 128);
+      g.fillStyle = base; g.fillRect(-0.2, -0.2, 0.4, 0.4);
+      const gr = g.createLinearGradient(-0.09, 0, 0.09, 0);
+      gr.addColorStop(0, "rgba(0,0,0,.25)"); gr.addColorStop(0.5, light); gr.addColorStop(1, "rgba(0,0,0,.25)");
+      g.fillStyle = gr; g.fillRect(-0.2, -0.2, 0.4, 0.4);
+      g.strokeStyle = vein; g.lineWidth = 0.006;
+      g.beginPath(); g.moveTo(0, -0.18); g.lineTo(0, 0.18); g.stroke();
+      g.lineWidth = 0.0028;
+      if (veins) for (let y = -0.13; y < 0.15; y += 0.035) for (const sx of [-1, 1]) { g.beginPath(); g.moveTo(0, y); g.quadraticCurveTo(sx * 0.03, y + 0.02, sx * 0.08, y + 0.05); g.stroke(); }
+    });
+    t.repeat.set(2.5, 2.5);
+    t.offset.set(0.5, 0.5);
+    return t;
+  };
 
   // sauce and melted fior di latte are one surface: the cheese pools have real height and the toppings settle on them
   const TOP = 0.064, R = 1.2;
@@ -248,6 +275,19 @@ function start(canvas) {
   const baseMaps = { raw: baseTex(false), baked: baseTex(true) };
   const roughMap = new THREE.CanvasTexture(fieldCanvas((f, d, o) => { d[o] = d[o + 1] = d[o + 2] = 255 * (0.44 - 0.2 * sm(0.3, 0.7, f)); d[o + 3] = 255; })); // cheese is shinier than sauce
   const baseMat = new THREE.MeshPhysicalMaterial({ map: baseMaps.raw, roughnessMap: roughMap, roughness: 1, transparent: true, alphaTest: 0.02, clearcoat: 0.5, clearcoatRoughness: 0.28 });
+  const relief = tex(1024 * S, 1024 * S, g => {
+    g.scale(S, S);
+    g.fillStyle = "#808080"; g.fillRect(0, 0, 1024, 1024);
+    const r = rng(77);
+    for (let i = 0; i < 5000; i++) {
+      const v = 80 + r() * 100;
+      g.fillStyle = `rgba(${v},${v},${v},.5)`;
+      g.beginPath(); g.ellipse(r() * 1024, r() * 1024, 1.5 + r() * 6, 1 + r() * 3.5, r() * 3, 0, 7); g.fill();
+    }
+  });
+  relief.colorSpace = THREE.NoColorSpace;
+  baseMat.bumpMap = relief;
+  baseMat.bumpScale = 0.7;
   const N = perf3d.lite ? 110 : 200;
   const baseGeo = new THREE.PlaneGeometry(2 * R, 2 * R, N, N).rotateX(-Math.PI / 2);
   {
@@ -269,7 +309,7 @@ function start(canvas) {
     leafSh.quadraticCurveTo(-0.04, 0.11, -0.065, 0.03); leafSh.quadraticCurveTo(-0.08, -0.05, 0, -0.12);
     const leafGeo = new THREE.ShapeGeometry(leafSh, 8).rotateX(-Math.PI / 2);
     { const pos = leafGeo.attributes.position; for (let k = 0; k < pos.count; k++) pos.setY(k, pos.getY(k) + pos.getX(k) ** 2 * 2.2); leafGeo.computeVertexNormals(); }
-    const basil = new THREE.MeshPhysicalMaterial({ color: 0x2f7a2a, roughness: 0.4, clearcoat: 0.7, side: THREE.DoubleSide });
+    const basil = new THREE.MeshPhysicalMaterial({ map: leafTex("#2c6b24", "rgba(150,210,100,.25)", "rgba(150,205,110,.3)"), roughness: 0.42, clearcoat: 0.6, side: THREE.DoubleSide });
     for (let i = 0; i < 5; i++) {
       const m = new THREE.Mesh(leafGeo, basil), an = r() * 6.28, d = 0.2 + r() * 0.65, x = Math.cos(an) * d, z = Math.sin(an) * d;
       m.position.set(x, TOP + 0.008 + restOn(x, z, 0.08), z);
@@ -332,20 +372,27 @@ function start(canvas) {
     g.setTransform(256 / 0.28, 0, 0, -256 / 0.28, 128, 128);
     g.beginPath(); mushroom.getPoints(16).forEach((q, i) => g[i ? "lineTo" : "moveTo"](q.x, q.y)); g.closePath();
     const f = g.createRadialGradient(0, 0, 0, 0, 0, 0.14);
-    f.addColorStop(0, "#efe2cb"); f.addColorStop(0.8, "#dcc3a0"); f.addColorStop(1, "#a37c52");
+    f.addColorStop(0, "#dcc6a2"); f.addColorStop(0.75, "#c3a47c"); f.addColorStop(1, "#8a6440");
     g.fillStyle = f; g.fill();
     g.save(); g.clip();
     g.strokeStyle = "rgba(120,86,52,.35)"; g.lineWidth = 0.0025;
     for (let k = 0; k <= 24; k++) { const an = Math.PI * (0.05 + 0.9 * k / 24); g.beginPath(); g.moveTo(0, 0.005); g.lineTo(Math.cos(an) * 0.15, 0.005 + Math.sin(an) * 0.13); g.stroke(); } // gills
     g.restore();
-    g.strokeStyle = "#7d5733"; g.lineWidth = 0.012; g.stroke(); // brown skin round the cap
+    g.strokeStyle = "#6b4a2b"; g.lineWidth = 0.014; g.stroke(); // brown skin round the cap
   });
   mushTex.repeat.set(1 / 0.28, 1 / 0.28);
   mushTex.offset.set(0.5, 0.5);
-  const leaf = new THREE.Shape();
-  leaf.moveTo(0, -0.17);
-  [[0.05, -0.1, 0.03, -0.05], [0.09, -0.04, 0.05, 0.01], [0.1, 0.03, 0.05, 0.08], [0.045, 0.16, 0, 0.17],
-   [-0.045, 0.16, -0.05, 0.08], [-0.1, 0.03, -0.05, 0.01], [-0.09, -0.04, -0.03, -0.05], [-0.05, -0.1, 0, -0.17]].forEach(q => leaf.quadraticCurveTo(...q));
+  const leaf = new THREE.Shape(); // arugula: long, with deep lobes and a bigger lobe at the tip
+  {
+    const L = 0.17, side = [];
+    for (let k = 0; k <= 40; k++) {
+      const t = k / 40, lobe = 0.3 + 0.7 * Math.abs(Math.sin(t * Math.PI * 3.5)) ** 0.6; // a few round lobes
+      side.push([0.07 * Math.sin(Math.PI * t) ** 0.7 * lobe * (t > 0.72 ? 1.3 : 1), -L + t * 2 * L]);
+    }
+    leaf.moveTo(0, -L);
+    side.forEach(([x, y]) => leaf.lineTo(x, y));
+    side.reverse().forEach(([x, y]) => leaf.lineTo(-x, y));
+  }
   const bend = (geo, k) => { const p = geo.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, p.getY(i) + p.getX(i) ** 2 * k); geo.computeVertexNormals(); return geo; };
   const ham = new THREE.PlaneGeometry(0.5, 0.2, 20, 4);
   { const p = ham.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, Math.sin(p.getX(i) * 22) * 0.022 + Math.sin(p.getY(i) * 30) * 0.008); }
@@ -355,11 +402,11 @@ function start(canvas) {
     salame: { geo: cup(new THREE.CylinderGeometry(0.17, 0.17, 0.024, 40, 1, false), 0.55), mat: [gloss(0x4a0a0e, { roughness: 0.5 }), gloss(0xffffff, { map: salamiFace, roughness: 0.3, clearcoat: 0.8 }), gloss(0x4a0a0e)], n: 9, h: 0.012, gap: 0.3 },
     prosciutto: { geo: ham, mat: std(0xffffff, { map: hamTex, roughness: 0.42, side: THREE.DoubleSide }), n: 6, h: 0.03, gap: 0.36, tilt: 0.12 },
     cipolla: { geo: flat(new THREE.TorusGeometry(0.12, 0.011, 6, 36, Math.PI * 1.4)), mat: std(0xb05a8a, { roughness: 0.35 }), n: 8, h: 0.011, gap: 0.24 },
-    funghi: { geo: new THREE.ExtrudeGeometry(mushroom, { depth: 0.016, bevelEnabled: true, bevelThickness: 0.005, bevelSize: 0.005, bevelSegments: 2 }).rotateX(-Math.PI / 2), mat: [std(0xffffff, { map: mushTex, roughness: 0.7 }), std(0x9c7b58, { roughness: 0.8 })], n: 10, h: 0.004, gap: 0.24 },
-    olive: { geo: flat(new THREE.TorusGeometry(0.05, 0.026, 12, 24)), mat: gloss(0x1b1714, { roughness: 0.18, clearcoat: 1 }), n: 12, h: 0.026, gap: 0.17 },
+    funghi: { geo: new THREE.ExtrudeGeometry(mushroom, { depth: 0.007, bevelEnabled: true, bevelThickness: 0.003, bevelSize: 0.004, bevelSegments: 2 }).rotateX(-Math.PI / 2), mat: [std(0xffffff, { map: mushTex, roughness: 0.7 }), std(0x7d5f40, { roughness: 0.8 })], n: 10, h: 0.004, gap: 0.24 },
+    olive: { geo: flat(new THREE.TorusGeometry(0.05, 0.026, 12, 24)), mat: gloss(0x2a1a22, { roughness: 0.2, clearcoat: 1 }), n: 12, h: 0.026, gap: 0.17 },
     peperoncino: { geo: flat(new THREE.TorusGeometry(0.045, 0.017, 8, 20)), mat: std(0x3d8b2a, { roughness: 0.3 }), n: 12, h: 0.017, gap: 0.16 },
     pomodorini: { geo: new THREE.CylinderGeometry(0.08, 0.068, 0.036, 28), mat: [gloss(0xc8200f, { roughness: 0.2, clearcoat: 1 }), gloss(0xffffff, { map: tomatoCut, roughness: 0.22, clearcoat: 0.9 }), gloss(0xc8200f)], n: 9, h: 0.018, gap: 0.24 },
-    rucola: { geo: bend(new THREE.ShapeGeometry(leaf, 6).rotateX(-Math.PI / 2), 3), mat: std(0x4f8f2f, { roughness: 0.6, side: THREE.DoubleSide }), n: 14, h: 0.02, gap: 0.2, tilt: 0.25 },
+    rucola: { geo: bend(new THREE.ShapeGeometry(leaf, 6).rotateX(-Math.PI / 2), 3), mat: std(0xffffff, { map: leafTex("#365f1f", "rgba(120,170,80,.16)", "rgba(160,195,120,.45)", false), roughness: 0.55, side: THREE.DoubleSide }), n: 14, h: 0.02, gap: 0.2, tilt: 0.25 },
   };
   const ORDER = Object.keys(DEFS); // also the layer order, so flat pieces of different toppings never z-fight
 
@@ -370,7 +417,7 @@ function start(canvas) {
     for (let tries = 0; out.length < d.n && tries < 600; tries++) {
       const a = r() * Math.PI * 2, rad = Math.sqrt(r()) * 0.98;
       const x = Math.cos(a) * rad, z = Math.sin(a) * rad;
-      if (out.every(p => (p.x - x) ** 2 + (p.z - z) ** 2 > d.gap ** 2)) out.push({ x, z, ry: r() * Math.PI * 2, tx: (r() - 0.5) * 2, tz: (r() - 0.5) * 2 });
+      if (out.every(p => (p.x - x) ** 2 + (p.z - z) ** 2 > d.gap ** 2)) out.push({ x, z, ry: r() * Math.PI * 2, tx: (r() - 0.5) * 2, tz: (r() - 0.5) * 2, sc: 0.84 + r() * 0.32 });
     }
     spots[k] = out;
   }
@@ -385,7 +432,8 @@ function start(canvas) {
         live[k] = spots[k].map((s, i) => {
           const m = new THREE.Mesh(d.geo, d.mat);
           m.castShadow = true;
-          const restY = TOP + 0.006 + restOn(s.x, s.z, 0.1) + d.h + layer * 0.004 + i * 0.0012; // settles on the melted cheese
+          m.scale.setScalar(s.sc);
+          const restY = TOP + 0.006 + restOn(s.x, s.z, 0.1) + d.h * s.sc + layer * 0.004 + i * 0.0012; // settles on the melted cheese
           m.position.set(s.x, restY + 2.2 + Math.random() * 1.4, s.z);
           m.rotation.set(s.tx * 1.2, s.ry, s.tz * 1.2);
           m.visible = false;
@@ -547,7 +595,7 @@ function start(canvas) {
       p.vy -= 12 * dt;
       p.m.position.y += p.vy * dt;
       const air = Math.min(1, Math.max(0, (p.m.position.y - p.restY) / 2)); // straightens out as it nears the dough
-      const tilt = p.d.tilt || 0;
+      const tilt = p.d.tilt || 0.05;
       p.m.rotation.x = p.s.tx * (1.2 * air + tilt);
       p.m.rotation.z = p.s.tz * (1.2 * air + tilt);
       if (p.m.position.y <= p.restY) {
@@ -561,7 +609,7 @@ function start(canvas) {
       p.t += dt;
       p.m.position.y += p.vy * dt;
       p.m.rotation.x += dt * 6 * p.s.tx;
-      p.m.scale.setScalar(Math.max(0.001, 1 - p.t / 0.35));
+      p.m.scale.setScalar(Math.max(0.001, 1 - p.t / 0.35) * p.s.sc);
       if (p.t >= 0.35) { p.m.removeFromParent(); leaving.splice(i, 1); }
     }
     renderer.render(scene, camera);
