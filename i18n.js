@@ -3,7 +3,7 @@ const I18N = {
   pl: {
     "meta.title": "Żar | Pizzeria neapolitańska, Wrocław Nadodrze",
     "meta.desc": "Pizza neapolitańska z pieca opalanego drewnem. Zamów online z odbiorem albo dowozem po Nadodrzu.",
-    "nav.label": "Główna", "nav.menu": "Menu", "nav.dough": "Ciasto i piec", "nav.lunch": "Lunch", "nav.place": "Lokal",
+    "nav.label": "Główna", "nav.menu": "Menu", "nav.builder": "Złóż pizzę", "nav.dough": "Ciasto i piec", "nav.lunch": "Lunch", "nav.place": "Lokal",
     "lang.label": "Język", "cart": "Koszyk", "cart.open": "Otwórz koszyk",
     "hero.alt": "Pizza neapolitańska na desce przed rozpalonym piecem",
     "hero.eyebrow": "Pizzeria neapolitańska, Wrocław Nadodrze",
@@ -64,7 +64,7 @@ const I18N = {
   en: {
     "meta.title": "Żar | Neapolitan pizzeria in Wrocław",
     "meta.desc": "Neapolitan pizza from a wood-fired oven. Order online for pickup or delivery around Nadodrze.",
-    "nav.label": "Main", "nav.menu": "Menu", "nav.dough": "Dough & oven", "nav.lunch": "Lunch", "nav.place": "Visit us",
+    "nav.label": "Main", "nav.menu": "Menu", "nav.builder": "Build a pizza", "nav.dough": "Dough & oven", "nav.lunch": "Lunch", "nav.place": "Visit us",
     "lang.label": "Language", "cart": "Cart", "cart.open": "Open cart",
     "hero.alt": "Neapolitan pizza on a board in front of a lit oven",
     "hero.eyebrow": "Neapolitan pizzeria, Wrocław Nadodrze",
@@ -125,7 +125,7 @@ const I18N = {
   uk: {
     "meta.title": "Żar | Неаполітанська піцерія у Вроцлаві",
     "meta.desc": "Неаполітанська піца з дров'яної печі. Замовляйте онлайн із самовивозом або доставкою по Надоджу.",
-    "nav.label": "Головне", "nav.menu": "Меню", "nav.dough": "Тісто і піч", "nav.lunch": "Ланч", "nav.place": "Де ми",
+    "nav.label": "Головне", "nav.menu": "Меню", "nav.builder": "Зібрати піцу", "nav.dough": "Тісто і піч", "nav.lunch": "Ланч", "nav.place": "Де ми",
     "lang.label": "Мова", "cart": "Кошик", "cart.open": "Відкрити кошик",
     "hero.alt": "Неаполітанська піца на дошці перед розпаленою піччю",
     "hero.eyebrow": "Неаполітанська піцерія, Вроцлав, Надодже",
@@ -186,7 +186,7 @@ const I18N = {
   ru: {
     "meta.title": "Żar | Неаполитанская пиццерия во Вроцлаве",
     "meta.desc": "Неаполитанская пицца из дровяной печи. Заказывайте онлайн с самовывозом или доставкой по Надодже.",
-    "nav.label": "Главное", "nav.menu": "Меню", "nav.dough": "Тесто и печь", "nav.lunch": "Ланч", "nav.place": "Где мы",
+    "nav.label": "Главное", "nav.menu": "Меню", "nav.builder": "Собрать пиццу", "nav.dough": "Тесто и печь", "nav.lunch": "Ланч", "nav.place": "Где мы",
     "lang.label": "Язык", "cart": "Корзина", "cart.open": "Открыть корзину",
     "hero.alt": "Неаполитанская пицца на доске перед растопленной печью",
     "hero.eyebrow": "Неаполитанская пиццерия, Вроцлав, Надодже",
