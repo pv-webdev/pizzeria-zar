@@ -71,23 +71,27 @@ function start(canvas) {
     prof.push(new THREE.Vector2(1.34 + Math.cos(a) * 0.16, 0.062 * (i / 16) + Math.sin(a) * 0.19));
   }
   prof.push(new THREE.Vector2(0, 0.062));
-  const doughTex = tex(1024, 256, (g, w, h) => {
+  // raw and baked versions: the oven swaps them while the pizza is hidden under the dome
+  const doughTex = baked => tex(1024, 256, (g, w, h) => {
     const lin = g.createLinearGradient(0, 0, 0, h);
-    lin.addColorStop(0, "#f0d3a2"); lin.addColorStop(0.35, "#d99a55"); lin.addColorStop(0.6, "#c98443"); lin.addColorStop(1, "#e6c08a");
+    const c = baked ? ["#e2b87e", "#b96f2e", "#a65d24", "#d6a466"] : ["#f0d3a2", "#d99a55", "#c98443", "#e6c08a"];
+    c.forEach((col, i) => lin.addColorStop([0, 0.35, 0.6, 1][i], col));
     g.fillStyle = lin; g.fillRect(0, 0, w, h);
     const r = rng(11);
-    for (let i = 0; i < 260; i++) { // leopard spots, densest on top of the rim
-      const y = h * (0.15 + r() * 0.55), s = 1.5 + r() ** 2 * 9;
+    for (let i = 0; i < (baked ? 520 : 260); i++) { // leopard spots, densest on top of the rim
+      const y = h * (0.15 + r() * 0.55), s = (1.5 + r() ** 2 * 9) * (baked ? 1.3 : 1);
       g.fillStyle = `rgba(${40 + r() * 30},${18 + r() * 10},8,${0.45 + r() * 0.5})`;
       g.beginPath(); g.ellipse(r() * w, y, s * 1.6, s, 0, 0, Math.PI * 2); g.fill();
     }
     for (let i = 0; i < 400; i++) { g.fillStyle = "rgba(255,245,225,.35)"; g.fillRect(r() * w, r() * h, 1.5, 1.5); } // flour
   });
-  pizza.add(new THREE.Mesh(new THREE.LatheGeometry(prof, 128), new THREE.MeshStandardMaterial({ map: doughTex, roughness: 0.82 })));
+  const dough = { raw: doughTex(false), baked: doughTex(true) };
+  const doughMat = new THREE.MeshStandardMaterial({ map: dough.raw, roughness: 0.82 });
+  pizza.add(new THREE.Mesh(new THREE.LatheGeometry(prof, 128), doughMat));
 
   // the base layer: San Marzano sauce with a wobbly edge, torn fior di latte, a few basil leaves
   const TOP = 0.064;
-  const baseTex = tex(1024, 1024, (g, w) => {
+  const baseTex = baked => tex(1024, 1024, (g, w) => {
     const c = w / 2, r = rng(5);
     g.beginPath();
     for (let i = 0; i <= 90; i++) {
@@ -104,6 +108,12 @@ function start(canvas) {
         const m = g.createRadialGradient(x, y, 0, x, y, s);
         m.addColorStop(0, "rgba(255,249,236,1)"); m.addColorStop(0.7, "rgba(246,230,200,.95)"); m.addColorStop(1, "rgba(246,230,200,0)");
         g.fillStyle = m; g.beginPath(); g.arc(x, y, s, 0, Math.PI * 2); g.fill();
+        if (baked && k % 2) { // melted cheese browns in spots
+          const bx2 = x + (r() - 0.5) * s, by2 = y + (r() - 0.5) * s, bs = 6 + r() * 14;
+          const br = g.createRadialGradient(bx2, by2, 0, bx2, by2, bs);
+          br.addColorStop(0, "rgba(176,104,38,.75)"); br.addColorStop(1, "rgba(176,104,38,0)");
+          g.fillStyle = br; g.beginPath(); g.arc(bx2, by2, bs, 0, Math.PI * 2); g.fill();
+        }
       }
     }
     for (let l = 0; l < 4; l++) { // basil
@@ -114,7 +124,11 @@ function start(canvas) {
       g.restore();
     }
   });
-  const base = new THREE.Mesh(new THREE.CircleGeometry(1.2, 96), new THREE.MeshStandardMaterial({ map: baseTex, transparent: true, roughness: 0.5 }));
+  const baseMaps = { raw: baseTex(false), baked: baseTex(true) };
+  const baseMat = new THREE.MeshStandardMaterial({ map: baseMaps.raw, transparent: true, roughness: 0.5 });
+  const base = new THREE.Mesh(new THREE.CircleGeometry(1.2, 96), baseMat);
+  let baked = false;
+  const setBaked = b => { baked = b; doughMat.map = b ? dough.baked : dough.raw; baseMat.map = b ? baseMaps.baked : baseMaps.raw; };
   base.rotation.x = -Math.PI / 2;
   base.position.y = TOP;
   pizza.add(base);
@@ -192,11 +206,62 @@ function start(canvas) {
     }
   }
   setTops(window.pizzaTops || []);
-  addEventListener("pizza:tops", e => setTops(e.detail));
+  addEventListener("pizza:tops", e => { setTops(e.detail); if (baked && !bake) setBaked(false); });
+
+  // the wood kiln: a brick dome comes down over the pizza, fire roars in its mouth, embers fly, it lifts off baked
+  const bricks = tex(1024, 256, (g, w, h) => {
+    g.fillStyle = "#3a1810"; g.fillRect(0, 0, w, h);
+    const r = rng(21);
+    for (let row = 0, y = 0; y < h; row++, y += 22) {
+      for (let x = row % 2 ? -32 : 0; x < w; x += 64) {
+        const t = r();
+        g.fillStyle = `rgb(${120 + t * 40},${50 + t * 22},${30 + t * 12})`;
+        g.fillRect(x + 2, y + 2, 60, 18);
+      }
+    }
+    const soot = g.createLinearGradient(0, 0, 0, h);
+    soot.addColorStop(0, "rgba(20,6,4,.55)"); soot.addColorStop(0.5, "rgba(20,6,4,0)");
+    g.fillStyle = soot; g.fillRect(0, 0, w, h);
+  });
+  bricks.wrapS = THREE.RepeatWrapping;
+  bricks.repeat.set(4, 1);
+  const kiln = new THREE.Group();
+  kiln.visible = false;
+  scene.add(kiln);
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(1.72, 64, 24, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ map: bricks, roughness: 0.92 }));
+  dome.scale.y = 0.66;
+  const arch = new THREE.Shape();
+  arch.moveTo(-0.62, 0); arch.lineTo(-0.62, 0.14); arch.absarc(0, 0.14, 0.62, Math.PI, 0, true); arch.lineTo(0.62, 0); arch.closePath();
+  const fireTex = tex(256, 160, (g, w, h) => {
+    const gr = g.createRadialGradient(w / 2, h * 1.05, 4, w / 2, h * 0.9, w * 0.6);
+    gr.addColorStop(0, "#fff4c2"); gr.addColorStop(0.25, "#ffc04a"); gr.addColorStop(0.55, "#ff6a14"); gr.addColorStop(1, "#3a0a02");
+    g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  });
+  const mouthMat = new THREE.MeshBasicMaterial({ map: fireTex, color: 0x140402, toneMapped: false });
+  const mouthGeo = new THREE.ShapeGeometry(arch, 24);
+  { const uv = mouthGeo.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, (uv.getX(i) + 0.62) / 1.24, uv.getY(i) / 0.76); }
+  const mouth = new THREE.Mesh(mouthGeo, mouthMat);
+  mouth.position.set(0, 0.01, 1.74); // just in front of the dome wall
+  mouth.rotation.x = -0.1;
+  const fireLight = new THREE.PointLight(0xff6a1a, 0, 6, 2);
+  fireLight.position.set(0, 0.4, 2.1);
+  kiln.add(dome, mouth, fireLight);
+  // embers out of the mouth
+  const EMB = 90, embPos = new Float32Array(EMB * 3), embCol = new Float32Array(EMB * 3), emb = [];
+  for (let i = 0; i < EMB; i++) emb.push({ life: 0, v: new THREE.Vector3() });
+  const embGeo = new THREE.BufferGeometry();
+  embGeo.setAttribute("position", new THREE.BufferAttribute(embPos, 3));
+  embGeo.setAttribute("color", new THREE.BufferAttribute(embCol, 3));
+  const dot = tex(64, 64, (g, w) => { const gr = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); gr.addColorStop(0, "#fff"); gr.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = gr; g.fillRect(0, 0, w, w); });
+  const embers = new THREE.Points(embGeo, new THREE.PointsMaterial({ size: 0.09, map: dot, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }));
+  embers.frustumCulled = false;
+  scene.add(embers);
+  const ember = new THREE.Color(0xffa040), dark = new THREE.Color(0x140402), flame = new THREE.Color(0xff8a20), hot = new THREE.Color(0xffd27a), white = new THREE.Color(0xffffff);
+  let bake = null;
 
   // turning: slow by itself, faster when dragged, a quick happy spin when added to the cart
   let vel = 0.25, hop = 0, hopV = 0, dragging = false, lastX = 0, lastT = 0;
-  addEventListener("pizza:added", () => { vel = 9; hopV = 2.6; });
+  addEventListener("pizza:added", () => { if (!bake) bake = { t: 0, swapped: false }; });
   canvas.addEventListener("pointerdown", e => { dragging = true; lastX = e.clientX; lastT = performance.now(); canvas.setPointerCapture(e.pointerId); });
   canvas.addEventListener("pointermove", e => {
     if (!dragging) return;
@@ -232,6 +297,35 @@ function start(canvas) {
     hopV -= 14 * dt; hop += hopV * dt;
     if (hop < 0) { hop = 0; hopV = Math.abs(hopV) > 1 ? -hopV * 0.3 : 0; }
     pizza.position.y = hop * 0.25;
+
+    if (bake) {
+      const t = (bake.t += dt);
+      kiln.visible = true;
+      const ease = k => 1 - (1 - k) ** 3;
+      kiln.position.y = t < 0.5 ? 3.4 * (1 - ease(t / 0.5)) : t < 1.95 ? Math.max(0, Math.sin((t - 0.5) * 18) * 0.04 * Math.max(0, 1 - (t - 0.5) * 5)) : 4.2 * ((t - 1.95) / 0.6) ** 2;
+      mouth.visible = kiln.position.y < 0.25; // the mouth only shows once the dome sits on the board
+      const fire = Math.min(1, Math.max(0, Math.min((t - 0.45) / 0.25, (2 - t) / 0.3)));
+      const flick = 0.72 + 0.28 * Math.sin(t * 41) * Math.sin(t * 23 + 1);
+      mouthMat.color.copy(dark).lerp(t % 0.3 < 0.15 ? hot : white, fire * flick);
+      fireLight.intensity = 26 * fire * flick;
+      if (fire > 0.3) for (let n = 0; n < 3; n++) { // keep a few embers flying
+        const e = emb.find(x => x.life <= 0);
+        if (!e) break;
+        e.life = 0.8 + Math.random() * 0.7;
+        e.max = e.life;
+        e.p = new THREE.Vector3((Math.random() - 0.5) * 0.9, 0.15 + Math.random() * 0.5, 1.8);
+        e.v.set((Math.random() - 0.5) * 1.2, 1.6 + Math.random() * 1.6, 0.6 + Math.random() * 0.9);
+      }
+      if (!bake.swapped && t > 1.05) { setBaked(true); bake.swapped = true; }
+      if (t > 2.55) { bake = null; kiln.visible = false; vel = 6; hopV = 2.2; }
+    }
+    emb.forEach((e, i) => {
+      if (e.life > 0) { e.life -= dt; e.v.y -= 0.6 * dt; e.p.addScaledVector(e.v, dt); }
+      const k = Math.max(0, e.life) / (e.max || 1);
+      (e.p || new THREE.Vector3(0, -9, 0)).toArray(embPos, i * 3);
+      ember.clone().multiplyScalar(k).toArray(embCol, i * 3);
+    });
+    embGeo.attributes.position.needsUpdate = embGeo.attributes.color.needsUpdate = true;
 
     for (const k in live) for (const p of live[k]) {
       if (p.landed) continue;
