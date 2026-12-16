@@ -24,7 +24,7 @@ function tex(w, h, draw) {
   return t;
 }
 
-function start(canvas) {
+async function start(canvas) {
   let renderer;
   try {
     renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
@@ -38,6 +38,16 @@ function start(canvas) {
     return;
   }
   const perf3d = window.perf3d;
+  // real photos for the sauce, cheese and toppings (cut and graded offline from free Unsplash photos).
+  // Whatever doesn't load in time falls back to the painted textures below.
+  const NAMES = ["pizza-base", "salame", "pomodoro", "funghi", "foglia", "prosciutto"];
+  const loadTex = name => new Promise(res => new THREE.TextureLoader().load(`img/tex/${name}.webp`, t => {
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = 8;
+    res(t);
+  }, undefined, () => res(null)));
+  const got = await Promise.race([Promise.all(NAMES.map(loadTex)), new Promise(res => setTimeout(() => res([]), 6000))]);
+  const photo = Object.fromEntries(NAMES.map((n, i) => [n, got[i] || null]));
   renderer.setPixelRatio(perf3d.dpr());
   renderer.toneMapping = THREE.NeutralToneMapping;
   perf3d.onLite(() => { renderer.setPixelRatio(1); resize(); });
@@ -140,9 +150,17 @@ function start(canvas) {
       }
     };
     for (let i = 0; i < 120; i++) spot(r() * 1024, 256 * (0.2 + r() * 0.55), 14 + r() * 26, "rgba(140,70,24,.4)", "rgba(140,70,24,.18)", "rgba(140,70,24,0)");
-    for (let i = 0; i < (baked ? 320 : 210); i++) {
-      const y = 256 * (0.46 + (r() - 0.5) * (r() < 0.7 ? 0.34 : 0.9)), sz = 4 + r() ** 2 * 20;
-      spot(r() * 1024, y, sz, "rgba(34,16,8,.92)", "rgba(70,34,14,.7)", "rgba(120,62,24,0)");
+    for (let i = 0; i < 4000; i++) { // grain of the dough
+      g.fillStyle = r() < 0.5 ? `rgba(120,70,30,${0.04 + r() * 0.08})` : `rgba(255,240,215,${0.05 + r() * 0.1})`;
+      g.fillRect(r() * 1024, r() * 256, 1 + r() * 2, 1 + r() * 4);
+    }
+    for (let i = 0; i < (baked ? 85 : 50); i++) { // char comes in irregular clusters, darkest on top of the rim
+      const cx = r() * 1024, cy = 256 * (0.46 + (r() - 0.5) * (r() < 0.75 ? 0.3 : 0.8)), n = 2 + Math.floor(r() * 5);
+      spot(cx, cy, 14 + r() * 16, "rgba(110,55,20,.35)", "rgba(130,70,28,.15)", "rgba(130,70,28,0)");
+      for (let k = 0; k < n; k++) {
+        const a = r() * 0.4 + 0.15;
+        spot(cx + (r() - 0.5) * 8, cy + (r() - 0.5) * 26, 2 + r() ** 2 * 11, `rgba(30,14,6,${0.55 + a})`, `rgba(70,34,14,${a + 0.2})`, "rgba(120,62,24,0)");
+      }
     }
     g.fillStyle = baked ? "#cf9556" : "#dcaa6c"; // the flat middle is a fan of long triangles: plain colour, or spots smear into streaks
     g.fillRect(0, 0, 1024, 20);
@@ -209,7 +227,24 @@ function start(canvas) {
   const TOP = 0.064, R = 1.2;
   const F = perf3d.lite ? 256 : 512; // cheese "thickness" field over the square [-R, R] x [-R, R]
   const field = new Float32Array(F * F);
-  {
+  const baseImg = photo["pizza-base"]?.image;
+  if (baseImg) {
+    const c = document.createElement("canvas");
+    c.width = c.height = F;
+    const g = c.getContext("2d", { willReadFrequently: true });
+    g.drawImage(baseImg, 0, 0, F, F);
+    const px = g.getImageData(0, 0, F, F).data;
+    for (let j = 0; j < F; j++) for (let i = 0; i < F; i++) {
+      const k = j * F + i, o = k * 4, mn = Math.min(px[o], px[o + 1], px[o + 2]), mx = Math.max(px[o], px[o + 1], px[o + 2]);
+      const rr = Math.hypot(i / (F - 1) * 2 - 1, j / (F - 1) * 2 - 1); // the photo's own crust edge is not cheese
+      field[k] = px[o + 3] < 128 ? 0 : sm(120, 190, mn) * (1 - sm(0.4, 0.7, (mx - mn) / (mx || 1))) * (1 - sm(0.84, 0.9, rr)) * 1.25;
+    }
+    const tmp = new Float32Array(F * F), rb = Math.round(F / 200) + 1; // two box blurs: soft, melted edges
+    for (let pass = 0; pass < 2; pass++) {
+      for (let j = 0; j < F; j++) for (let i = 0; i < F; i++) { let sum = 0, n = 0; for (let d = -rb; d <= rb; d++) { const x = i + d; if (x >= 0 && x < F) { sum += field[j * F + x]; n++; } } tmp[j * F + i] = sum / n; }
+      for (let j = 0; j < F; j++) for (let i = 0; i < F; i++) { let sum = 0, n = 0; for (let d = -rb; d <= rb; d++) { const y = j + d; if (y >= 0 && y < F) { sum += tmp[y * F + i]; n++; } } field[j * F + i] = sum / n; }
+    }
+  } else {
     const r = rng(41), blobs = [];
     for (let i = 0; i < 10; i++) {
       const an = (i / 10) * Math.PI * 2 + r() * 0.5, d = i ? 0.38 + r() * 0.45 : 0.05;
@@ -288,9 +323,23 @@ function start(canvas) {
       g.fillStyle = o; g.beginPath(); g.arc(x, y, sz, 0, 7); g.fill();
     }
   });
-  const baseMaps = { raw: baseTex(false), baked: baseTex(true) };
+  const bakedPhoto = img => tex(1024 * S, 1024 * S, g => {
+    g.scale(S, S);
+    g.drawImage(img, 0, 0, 1024, 1024);
+    g.globalCompositeOperation = "source-atop"; // only where the photo is
+    g.fillStyle = "rgba(255,160,50,.1)"; g.fillRect(0, 0, 1024, 1024); // a golden, not grey, bake
+    const r = rng(9);
+    for (let i = 0; i < 300; i++) {
+      const x = r() * 1024, y = r() * 1024;
+      if (fieldAt((x / 512 - 1) * R, (y / 512 - 1) * R) < 0.9) continue;
+      const sz = 3 + r() * 7, o = g.createRadialGradient(x, y, 0, x, y, sz);
+      o.addColorStop(0, "rgba(176,104,36,.5)"); o.addColorStop(0.5, "rgba(214,150,64,.25)"); o.addColorStop(1, "rgba(220,160,80,0)");
+      g.fillStyle = o; g.beginPath(); g.arc(x, y, sz, 0, 7); g.fill();
+    }
+  });
+  const baseMaps = baseImg ? { raw: photo["pizza-base"], baked: bakedPhoto(baseImg) } : { raw: baseTex(false), baked: baseTex(true) };
   const roughMap = new THREE.CanvasTexture(fieldCanvas((f, d, o) => { d[o] = d[o + 1] = d[o + 2] = 255 * (0.44 - 0.2 * sm(0.3, 0.7, f)); d[o + 3] = 255; })); // cheese is shinier than sauce
-  const baseMat = new THREE.MeshPhysicalMaterial({ map: baseMaps.raw, roughnessMap: roughMap, roughness: 1, transparent: true, alphaTest: 0.02, clearcoat: 0.5, clearcoatRoughness: 0.28 });
+  const baseMat = new THREE.MeshPhysicalMaterial({ map: baseMaps.raw, roughnessMap: roughMap, roughness: 1, transparent: true, alphaTest: 0.02, clearcoat: 0.3, clearcoatRoughness: 0.35 });
   const relief = tex(1024 * S, 1024 * S, g => {
     g.scale(S, S);
     g.fillStyle = "#808080"; g.fillRect(0, 0, 1024, 1024);
@@ -303,7 +352,8 @@ function start(canvas) {
   });
   relief.colorSpace = THREE.NoColorSpace;
   baseMat.bumpMap = relief;
-  baseMat.bumpScale = 0.7;
+  baseMat.bumpScale = baseImg ? 0.35 : 0.7;
+  if (baseImg) baseMat.color.set(0xeedfca); // the photo is already lit: keep the scene lights from washing it out
   const N = perf3d.lite ? 110 : 200;
   const baseGeo = new THREE.PlaneGeometry(2 * R, 2 * R, N, N).rotateX(-Math.PI / 2);
   {
@@ -321,7 +371,7 @@ function start(canvas) {
   const base = new THREE.Mesh(baseGeo, baseMat);
   base.receiveShadow = true;
   pizza.add(base);
-  { // a few glossy basil leaves resting on the cheese
+  if (!baseImg) { // a few glossy basil leaves resting on the cheese
     const r = rng(43);
     const leafSh = new THREE.Shape();
     leafSh.moveTo(0, -0.12); leafSh.quadraticCurveTo(0.08, -0.05, 0.065, 0.03); leafSh.quadraticCurveTo(0.04, 0.11, 0, 0.13);
@@ -402,6 +452,8 @@ function start(canvas) {
   });
   mushTex.repeat.set(1 / 0.28, 1 / 0.28);
   mushTex.offset.set(0.5, 0.5);
+  if (photo.funghi) { photo.funghi.repeat.set(1 / 0.28, 1 / 0.28); photo.funghi.offset.set(0.5, 0.5); } // cropped to the slice's shape
+  if (photo.foglia) { photo.foglia.repeat.set(5, 2.78); photo.foglia.offset.set(0.5, 0.5); } // leaf shape units -> the cropped leaf
   const leaf = new THREE.Shape(); // arugula: long, with deep lobes and a bigger lobe at the tip
   {
     const L = 0.17, side = [];
@@ -419,19 +471,19 @@ function start(canvas) {
   ham.rotateX(-Math.PI / 2); ham.computeVertexNormals();
 
   const DEFS = {
-    salame: { geo: cup(new THREE.CylinderGeometry(0.17, 0.17, 0.024, 40, 1, false), 0.55), mat: [gloss(0x4a0a0e, { roughness: 0.5 }), gloss(0xffffff, { map: salamiFace, roughness: 0.3, clearcoat: 0.8 }), gloss(0x4a0a0e)], n: 9, h: 0.012, gap: 0.3 },
-    prosciutto: { geo: ham, mat: std(0xffffff, { map: hamTex, roughness: 0.42, side: THREE.DoubleSide }), n: 6, h: 0.03, gap: 0.36, tilt: 0.12 },
+    salame: { geo: cup(new THREE.CylinderGeometry(0.17, 0.17, 0.024, 40, 1, false), 0.55), mat: [gloss(0x4a0a0e, { roughness: 0.5 }), gloss(0xffffff, { map: photo.salame || salamiFace, roughness: 0.3, clearcoat: 0.8 }), gloss(0x4a0a0e)], n: 9, h: 0.012, gap: 0.3 },
+    prosciutto: { geo: ham, mat: std(0xffffff, { map: photo.prosciutto || hamTex, roughness: 0.42, side: THREE.DoubleSide }), n: 6, h: 0.03, gap: 0.36, tilt: 0.12 },
     cipolla: { geo: flat(new THREE.TorusGeometry(0.12, 0.011, 6, 36, Math.PI * 1.4)), mat: std(0xb05a8a, { roughness: 0.35 }), n: 8, h: 0.011, gap: 0.24 },
-    funghi: { geo: new THREE.ExtrudeGeometry(mushroom, { depth: 0.007, bevelEnabled: true, bevelThickness: 0.003, bevelSize: 0.004, bevelSegments: 2 }).rotateX(-Math.PI / 2), mat: [std(0xffffff, { map: mushTex, roughness: 0.7 }), std(0x7d5f40, { roughness: 0.8 })], n: 10, h: 0.004, gap: 0.24 },
+    funghi: { geo: new THREE.ExtrudeGeometry(mushroom, { depth: 0.007, bevelEnabled: true, bevelThickness: 0.003, bevelSize: 0.004, bevelSegments: 2 }).rotateX(-Math.PI / 2), mat: [std(0xffffff, { map: photo.funghi || mushTex, roughness: 0.6 }), std(0x7d5f40, { roughness: 0.8 })], n: 10, h: 0.004, gap: 0.24 },
     olive: { geo: flat(new THREE.TorusGeometry(0.05, 0.026, 12, 24)), mat: gloss(0x2a1a22, { roughness: 0.2, clearcoat: 1 }), n: 12, h: 0.026, gap: 0.17 },
     peperoncino: { geo: flat(new THREE.TorusGeometry(0.045, 0.017, 8, 20)), mat: std(0x3d8b2a, { roughness: 0.3 }), n: 12, h: 0.017, gap: 0.16 },
-    pomodorini: { geo: new THREE.CylinderGeometry(0.08, 0.068, 0.036, 28), mat: [gloss(0xc8200f, { roughness: 0.2, clearcoat: 1 }), gloss(0xffffff, { map: tomatoCut, roughness: 0.22, clearcoat: 0.9 }), gloss(0xc8200f)], n: 9, h: 0.018, gap: 0.24 },
-    rucola: { geo: bend(new THREE.ShapeGeometry(leaf, 6).rotateX(-Math.PI / 2), 3), mat: std(0xffffff, { map: leafTex("#365f1f", "rgba(120,170,80,.16)", "rgba(160,195,120,.45)", false), roughness: 0.55, side: THREE.DoubleSide }), n: 14, h: 0.02, gap: 0.2, tilt: 0.25 },
+    pomodorini: { geo: new THREE.CylinderGeometry(0.08, 0.068, 0.036, 28), mat: [gloss(0xc8200f, { roughness: 0.2, clearcoat: 1 }), gloss(0xffffff, { map: photo.pomodoro || tomatoCut, roughness: 0.22, clearcoat: 0.9 }), gloss(0xc8200f)], n: 9, h: 0.018, gap: 0.24 },
+    rucola: { geo: bend(new THREE.ShapeGeometry(leaf, 6).rotateX(-Math.PI / 2), 3), mat: std(0xffffff, { map: photo.foglia || leafTex("#365f1f", "rgba(120,170,80,.16)", "rgba(160,195,120,.45)", false), roughness: 0.55, side: THREE.DoubleSide }), n: 14, h: 0.02, gap: 0.2, tilt: 0.25 },
   };
   // where melted cheese can hang over a piece: distance from its middle and the height of its top (in its own units)
-  const DRAPE = { salame: [0.14, 0.024], prosciutto: [0.09, 0.02], cipolla: [0.12, 0.006], funghi: [0.09, 0.008], olive: [0.06, 0.018], peperoncino: [0.045, 0.01], pomodorini: [0.07, 0.016] };
+  const DRAPE = { salame: [0.14, 0.024], prosciutto: [0.09, 0.02], cipolla: [0.12, 0.006], funghi: [0.09, 0.008], pomodorini: [0.07, 0.016] };
   const blobGeo = new THREE.SphereGeometry(1, 20, 12);
-  const drapeMat = new THREE.MeshPhysicalMaterial({ color: 0xd9b072, roughness: 0.36, clearcoat: 0.5, clearcoatRoughness: 0.3, sheen: 0.4, sheenColor: new THREE.Color(0xfff0d0) });
+  const drapeMat = new THREE.MeshPhysicalMaterial({ color: 0xe6d6b4, roughness: 0.36, clearcoat: 0.5, clearcoatRoughness: 0.3, sheen: 0.4, sheenColor: new THREE.Color(0xfff0d0) });
   const ORDER = Object.keys(DEFS); // also the layer order, so flat pieces of different toppings never z-fight
 
   // where each topping's pieces rest: spread out with a minimum gap, inside the sauce
