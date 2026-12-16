@@ -3,6 +3,12 @@
 // tells this file about it through window.pizzaTops and the "pizza:tops" / "pizza:added" events.
 import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
+import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
+import { GTAOPass } from "three/addons/postprocessing/GTAOPass.js";
+import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
+import { BokehPass } from "three/addons/postprocessing/BokehPass.js";
+import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 
 // small seeded random, so every topping lands in the same nice spread each time
 function rng(seed) { return () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646; }
@@ -42,6 +48,16 @@ function start(canvas) {
   const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 50);
   camera.position.set(0, 3.75, 4.05);
   camera.lookAt(0, -0.15, 0);
+  camera.layers.enable(1); // layer 1: steam and sparks, left out of the AO and depth-of-field depth passes
+  const fxCam = camera.clone();
+  fxCam.layers.set(0);
+  // the stage's own gradient, painted into the scene so the post effects work on a solid frame
+  scene.background = tex(512, 512, (g, w) => {
+    g.setTransform(0.7 * w, 0, 0, 0.6 * w, 0.5 * w, 0.6 * w);
+    const gr = g.createRadialGradient(0, 0, 0, 0, 0, 1);
+    gr.addColorStop(0, "#4a1410"); gr.addColorStop(0.7, "#1f0709"); gr.addColorStop(1, "#120304");
+    g.fillStyle = gr; g.fillRect(-2, -2, 4, 4);
+  });
   const key = new THREE.DirectionalLight(0xffd9a8, 2.6);
   key.position.set(2.5, 5, 3);
   const rim = new THREE.DirectionalLight(0xff9a4a, 1.5); // backlight: glossy edges on cheese and toppings
@@ -298,6 +314,9 @@ function start(canvas) {
       pos.setY(i, TOP + 0.002 + wave + cheeseH(x, z));
     }
     baseGeo.computeVertexNormals();
+    const idx = baseGeo.index.array, keep = [], out = k => Math.hypot(pos.getX(k), pos.getZ(k)) > R + 0.01;
+    for (let t = 0; t < idx.length; t += 3) if (!out(idx[t]) && !out(idx[t + 1]) && !out(idx[t + 2])) keep.push(idx[t], idx[t + 1], idx[t + 2]);
+    baseGeo.setIndex(keep);
   }
   const base = new THREE.Mesh(baseGeo, baseMat);
   base.receiveShadow = true;
@@ -324,6 +343,7 @@ function start(canvas) {
     baked = b;
     doughMat.map = b ? dough.baked : dough.raw;
     baseMat.map = b ? baseMaps.baked : baseMaps.raw; // golden cheese with brown blisters, darker sauce
+    for (const k in live) for (const p of live[k]) p.drapes.forEach(x => { x.visible = b; });
   };
 
   // toppings: geometry, material, how many pieces, half-height, spacing
@@ -408,6 +428,10 @@ function start(canvas) {
     pomodorini: { geo: new THREE.CylinderGeometry(0.08, 0.068, 0.036, 28), mat: [gloss(0xc8200f, { roughness: 0.2, clearcoat: 1 }), gloss(0xffffff, { map: tomatoCut, roughness: 0.22, clearcoat: 0.9 }), gloss(0xc8200f)], n: 9, h: 0.018, gap: 0.24 },
     rucola: { geo: bend(new THREE.ShapeGeometry(leaf, 6).rotateX(-Math.PI / 2), 3), mat: std(0xffffff, { map: leafTex("#365f1f", "rgba(120,170,80,.16)", "rgba(160,195,120,.45)", false), roughness: 0.55, side: THREE.DoubleSide }), n: 14, h: 0.02, gap: 0.2, tilt: 0.25 },
   };
+  // where melted cheese can hang over a piece: distance from its middle and the height of its top (in its own units)
+  const DRAPE = { salame: [0.14, 0.024], prosciutto: [0.09, 0.02], cipolla: [0.12, 0.006], funghi: [0.09, 0.008], olive: [0.06, 0.018], peperoncino: [0.045, 0.01], pomodorini: [0.07, 0.016] };
+  const blobGeo = new THREE.SphereGeometry(1, 20, 12);
+  const drapeMat = new THREE.MeshPhysicalMaterial({ color: 0xd9b072, roughness: 0.36, clearcoat: 0.5, clearcoatRoughness: 0.3, sheen: 0.4, sheenColor: new THREE.Color(0xfff0d0) });
   const ORDER = Object.keys(DEFS); // also the layer order, so flat pieces of different toppings never z-fight
 
   // where each topping's pieces rest: spread out with a minimum gap, inside the sauce
@@ -438,7 +462,16 @@ function start(canvas) {
           m.rotation.set(s.tx * 1.2, s.ry, s.tz * 1.2);
           m.visible = false;
           pizza.add(m);
-          return { m, s, d, restY, vy: 0, delay: i * 0.045 + Math.random() * 0.12 + (bake ? Math.max(0, 2.5 - bake.t) : 0), landed: false }; // in the oven: wait for the dome
+          const dr = DRAPE[k], drapes = dr ? Array.from({ length: Math.random() < 0.35 ? 0 : 1 }, () => {
+            const c = new THREE.Mesh(blobGeo, drapeMat), an = Math.random() * 6.283;
+            c.position.set(Math.cos(an) * dr[0], dr[1] - 0.012, Math.sin(an) * dr[0]);
+            c.scale.set(0.025 + Math.random() * 0.015, 0.016, 0.05 + Math.random() * 0.03); // long along the edge
+            c.rotation.y = -an;
+            c.visible = baked;
+            m.add(c);
+            return c;
+          }) : [];
+          return { m, s, d, restY, drapes, vy: 0, delay: i * 0.045 + Math.random() * 0.12 + (bake ? Math.max(0, 2.5 - bake.t) : 0), landed: false }; // in the oven: wait for the dome
         });
       } else if (!want && live[k]) {
         live[k].forEach(p => { p.t = 0; p.vy = 2 + Math.random() * 1.5; leaving.push(p); });
@@ -496,6 +529,7 @@ function start(canvas) {
   const dot = tex(64, 64, (g, w) => { const gr = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); gr.addColorStop(0, "#fff"); gr.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = gr; g.fillRect(0, 0, w, w); });
   const embers = new THREE.Points(embGeo, new THREE.PointsMaterial({ size: 0.09, map: dot, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }));
   embers.frustumCulled = false;
+  embers.layers.set(1);
   scene.add(embers);
   const ember = new THREE.Color(0xffa040), dark = new THREE.Color(0x140402), white = new THREE.Color(0xffffff);
   let bake = null;
@@ -503,10 +537,11 @@ function start(canvas) {
   const puffs = Array.from({ length: 8 }, () => {
     const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: puffTex, transparent: true, depthWrite: false, opacity: 0 }));
     sp.visible = false;
+    sp.layers.set(1);
     scene.add(sp);
     return { sp, t: 9, amp: 0 };
   });
-  const steam = () => puffs.forEach((p, i) => { p.t = -i * 0.18; p.amp = 0.22; p.x = (Math.random() - 0.5) * 1.6; p.z = (Math.random() - 0.5) * 1.2; });
+  const steam = () => puffs.forEach((p, i) => { p.t = -i * 0.18; p.amp = 0.14; p.x = (Math.random() - 0.5) * 1.6; p.z = (Math.random() - 0.5) * 1.2; });
 
   // turning: slow by itself, faster when dragged, a quick happy spin when added to the cart
   let vel = 0.25, hop = 0, hopV = 0, dragging = false, lastX = 0, lastT = 0;
@@ -523,12 +558,26 @@ function start(canvas) {
   canvas.addEventListener("pointerup", drop);
   canvas.addEventListener("pointercancel", drop);
 
+  let post = null;
+  if (!perf3d.lite) {
+    post = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 }));
+    post.addPass(new RenderPass(scene, camera));
+    const ao = new GTAOPass(scene, fxCam, 1, 1, undefined, { radius: 0.12, distanceExponent: 1.5, thickness: 0.6, scale: 1.2, samples: 16 });
+    ao.blendIntensity = 0.9;
+    post.addPass(ao);
+    post.addPass(new UnrealBloomPass(new THREE.Vector2(256, 256), 0.12, 0.3, 1.4));
+    post.addPass(new BokehPass(scene, fxCam, { focus: 5.6, aperture: 0.003, maxblur: 0.004 }));
+    post.addPass(new OutputPass());
+  }
+  perf3d.onLite(() => { post = null; });
+  const slow = [];
+
   function resize() {
     const w = canvas.clientWidth, h = canvas.clientHeight;
     if (!w || !h) return;
     renderer.setSize(w, h, false);
-    camera.aspect = w / h;
-    camera.updateProjectionMatrix();
+    for (const c of [camera, fxCam]) { c.aspect = w / h; c.updateProjectionMatrix(); }
+    if (post) { post.setPixelRatio(renderer.getPixelRatio()); post.setSize(w, h); }
   }
   new ResizeObserver(resize).observe(canvas);
   resize();
@@ -537,7 +586,8 @@ function start(canvas) {
   const pace = reduce ? 0.6 : 1; // calmer, not frozen, with reduced motion
   let last = performance.now();
   const frame = now => {
-    const dt = Math.min(0.05, (now - last) / 1000) * pace;
+    const raw = (now - last) / 1000, dt = Math.min(0.05, raw) * pace;
+    if (post && slow.length < 90 && slow.push(raw) === 90 && slow.sort((a, b) => a - b)[45] > 0.028) post = null; // too slow here: plain render
     last = now;
     if (!dragging) {
       vel += (0.25 - vel) * (1 - Math.exp(-dt * 1.6));
@@ -612,7 +662,7 @@ function start(canvas) {
       p.m.scale.setScalar(Math.max(0.001, 1 - p.t / 0.35) * p.s.sc);
       if (p.t >= 0.35) { p.m.removeFromParent(); leaving.splice(i, 1); }
     }
-    renderer.render(scene, camera);
+    if (post) post.render(dt); else renderer.render(scene, camera);
   };
   // render only while the section is on screen
   new IntersectionObserver(([e]) => {
