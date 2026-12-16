@@ -37,7 +37,7 @@ function start(canvas) {
   perf3d.onLite(() => { renderer.setPixelRatio(1); resize(); });
 
   const scene = new THREE.Scene();
-  scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+  { const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; pm.dispose(); }
   scene.environmentIntensity = 0.5;
   const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 50);
   camera.position.set(0, 3.75, 4.05);

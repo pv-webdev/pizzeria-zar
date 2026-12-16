@@ -59,7 +59,7 @@ const I18N = {
     "err.min": "Dowóz od {n} zł. Dodaj coś jeszcze albo wybierz odbiór.",
     "err.name": "Wpisz imię.",
     "err.phone": "Wpisz poprawny numer telefonu, np. 600 123 456.",
-    "err.closed": "Dziś nie przyjmujemy już zamówień. {status}.",
+    "err.closed": "Dziś nie przyjmujemy już zamówień. {status}.", "err.late": "Dziś zamówienia online przyjmujemy do {t}.", "err.slot": "Ta godzina już minęła. Wybierz inną.",
   },
   en: {
     "meta.title": "Żar | Neapolitan pizzeria in Wrocław",
@@ -120,7 +120,7 @@ const I18N = {
     "err.min": "Delivery starts at {n} zł. Add something or choose pickup.",
     "err.name": "Enter your name.",
     "err.phone": "Enter a valid phone number, e.g. 600 123 456.",
-    "err.closed": "We're not taking more orders today. {status}.",
+    "err.closed": "We're not taking more orders today. {status}.", "err.late": "Today we take online orders until {t}.", "err.slot": "That time has already passed. Please pick another.",
   },
   uk: {
     "meta.title": "Żar | Неаполітанська піцерія у Вроцлаві",
@@ -181,7 +181,7 @@ const I18N = {
     "err.min": "Доставка від {n} zł. Додайте ще щось або оберіть самовивіз.",
     "err.name": "Введіть ім'я.",
     "err.phone": "Введіть правильний номер телефону, напр. 600 123 456.",
-    "err.closed": "Сьогодні замовлення вже не приймаємо. {status}.",
+    "err.closed": "Сьогодні замовлення вже не приймаємо. {status}.", "err.late": "Сьогодні онлайн-замовлення приймаємо до {t}.", "err.slot": "Цей час уже минув. Оберіть інший.",
   },
   ru: {
     "meta.title": "Żar | Неаполитанская пиццерия во Вроцлаве",
@@ -242,6 +242,6 @@ const I18N = {
     "err.min": "Доставка от {n} zł. Добавьте что-нибудь или выберите самовывоз.",
     "err.name": "Введите имя.",
     "err.phone": "Введите правильный номер телефона, напр. 600 123 456.",
-    "err.closed": "Сегодня заказы уже не принимаем. {status}.",
+    "err.closed": "Сегодня заказы уже не принимаем. {status}.", "err.late": "Сегодня онлайн-заказы принимаем до {t}.", "err.slot": "Это время уже прошло. Выберите другое.",
   },
 };

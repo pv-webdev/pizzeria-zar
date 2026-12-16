@@ -16,7 +16,7 @@
 <meta property="og:locale" content="pl_PL">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#1a0608">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2216%22 fill=%22%23c8321b%22/%3E%3Ctext x=%2216%22 y=%2222%22 font-family=%22Arial%22 font-weight=%22700%22 font-size=%2217%22 text-anchor=%22middle%22 fill=%22%23fbfaf7%22%3E%C5%BB%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2216%22 fill=%22%23ffb23e%22/%3E%3Ctext x=%2216%22 y=%2222%22 font-family=%22Arial%22 font-weight=%22700%22 font-size=%2217%22 text-anchor=%22middle%22 fill=%22%231a0608%22%3E%C5%BB%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://images.unsplash.com">
 <link rel="preload" as="image" href="https://images.unsplash.com/photo-1579751626657-72bc17010498?w=1800&h=1200&fit=crop&q=80&auto=format">
 <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=clash-display@600,700&display=swap">
@@ -481,7 +481,7 @@ fieldset.seg { border: 0; margin-inline: 0; min-width: 0; }
         <button class="btn btn-ghost" type="button" data-close data-goto-menu data-i18n="cart.pick">Wybierz pizzę</button>
       </div>
 
-      <div class="sent" data-sent hidden>
+      <div class="sent" data-sent role="status" hidden>
         <i class="ph ph-check-circle" aria-hidden="true"></i>
         <h3 data-i18n="sent.title">Zamówienie gotowe</h3>
         <p class="muted" data-i18n="sent.p"></p>
@@ -567,11 +567,12 @@ const TOPS = {
   olive: { price: 4, c: "#2a2520" }, peperoncino: { price: 3, c: "#3d8b2a" }, pomodorini: { price: 4, c: "#e0301e" }, rucola: { price: 4, c: "#5a9a35" },
 };
 function item(id) {
-  if (byId[id]) return byId[id];
+  if (Object.hasOwn(byId, id)) return byId[id];
   const m = /^own:([a-z+]*)$/.exec(id);
   if (!m) return null;
   const tops = m[1] ? m[1].split("+") : [];
-  if (tops.length > MAX_TOPS || !tops.every(k => TOPS[k])) return null;
+  if (tops.length > MAX_TOPS || !tops.every(k => Object.hasOwn(TOPS, k))) return null;
+  if (id !== "own:" + Object.keys(TOPS).filter(k => tops.includes(k)).join("+")) return null; // no doubles, fixed order
   return { id, tops, img: OWN_IMG, price: BASE + tops.reduce((s, k) => s + TOPS[k].price, 0) };
 }
 const nameOf = (p, tr = t) => (p.tops ? `${tr("b.name")} (${p.tops.length ? p.tops.map(k => tr("top." + k)).join(", ") : tr("b.plain")})` : p.name);
@@ -592,8 +593,9 @@ const tPl = (key, vars = {}) => I18N.pl[key].replace(/\{(\w+)\}/g, (_, k) => var
 
 /* cart state, kept between visits */
 let cart = {};
-try { cart = JSON.parse(localStorage.getItem("zar-cart")) || {}; } catch { cart = {}; }
-for (const id in cart) if (!item(id) || !(cart[id] > 0)) delete cart[id];
+try { cart = JSON.parse(localStorage.getItem("zar-cart")); } catch {}
+if (!cart || typeof cart !== "object" || Array.isArray(cart)) cart = {};
+for (const id in cart) { const q = Math.min(99, Math.floor(Number(cart[id]))); if (item(id) && q > 0) cart[id] = q; else delete cart[id]; }
 const save = () => { try { localStorage.setItem("zar-cart", JSON.stringify(cart)); } catch {} };
 const itemsCount = () => Object.values(cart).reduce((a, b) => a + b, 0);
 const subtotal = () => Object.entries(cart).reduce((s, [id, q]) => s + item(id).price * q, 0);
@@ -720,9 +722,13 @@ dlg.addEventListener("click", e => {
     return;
   }
   const inc = e.target.closest("[data-inc]"), dec = e.target.closest("[data-dec]");
-  if (inc) cart[inc.dataset.inc]++;
+  if (inc) cart[inc.dataset.inc] = Math.min(99, cart[inc.dataset.inc] + 1);
   if (dec && --cart[dec.dataset.dec] <= 0) delete cart[dec.dataset.dec];
-  if (inc || dec) { save(); render(); }
+  if (inc || dec) {
+    const which = inc ? "inc" : "dec", id = (inc || dec).dataset[which];
+    save(); render();
+    ($(`[data-${which}="${id}"]`, dlg) || $(`[data-inc="${id}"]`, dlg) || $("[data-close]", dlg)).focus();
+  }
 });
 form.addEventListener("change", e => { if (e.target.name === "mode") { render(); hideError(); } });
 
@@ -742,8 +748,12 @@ function validate() {
     if (subtotal() < MIN_DELIVERY) return fail(t("err.min", { n: MIN_DELIVERY }));
   }
   if (!f.name.value.trim()) return fail(t("err.name"), f.name);
-  if (!/^\+?[\d\s()-]{9,20}$/.test(f.phone.value.trim())) return fail(t("err.phone"), f.phone);
-  if (!f.time.value) return fail(t("err.closed", { status: statusText().text }), f.time);
+  if (!/^\+?[\d\s()-]{9,20}$/.test(f.phone.value.trim()) || f.phone.value.replace(/\D/g, "").length < 9) return fail(t("err.phone"), f.phone);
+  if (f.time.value && !slots().some(s => s.value === f.time.value)) { fillSlots(); if (f.time.value) return fail(t("err.slot"), f.time); }
+  if (!f.time.value) {
+    const h = HOURS[new Date().getDay()];
+    return fail(statusText().open && h ? t("err.late", { t: hhmm(h[1] * 60 - LAST_ORDER_MIN) }) : t("err.closed", { status: statusText().text }), f.time);
+  }
   return true;
 }
 form.addEventListener("submit", e => {
@@ -767,6 +777,7 @@ form.addEventListener("submit", e => {
   form.reset();
   $("[data-sent]").hidden = false;
   render();
+  $("[data-sent] [data-close]").focus();
 });
 
 /* builder panel; builder3d.js listens to the same events and drops the toppings on the 3D pizza */
