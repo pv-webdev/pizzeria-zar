@@ -12,7 +12,6 @@ Strona lokalu, przez którą klient sam składa zamówienie, a obsługa dostaje 
 - Odbiór albo dowóz: opłata za dowóz, darmowy dowóz od progu, minimalna kwota zamówienia
 - Godziny odbioru liczone z grafiku otwarcia; status „otwarte do…” aktualizowany na żywo
 - Walidacja formularza z czytelnymi komunikatami; zamówienie wysyłane jako gotowa wiadomość WhatsApp
-- 4 języki (PL, EN, UA, RU) wybierane automatycznie po języku przeglądarki; wiadomość do lokalu zawsze po polsku
 - Tryb jasny i ciemny, wersja mobilna, obsługa z klawiatury, `prefers-reduced-motion`
 
 ## Uruchomienie
@@ -23,4 +22,4 @@ Projekt demonstracyjny: pizzeria, adres i telefon są fikcyjne. Zdjęcia: Unspla
 
 ---
 
-**EN.** A restaurant website with online ordering: filterable menu, persistent cart, pickup or delivery, time slots computed from opening hours, the order is sent to the restaurant's WhatsApp. Four languages, light and dark mode, no backend. Demo project with fictional data.
+**EN.** A restaurant website with online ordering: filterable menu, persistent cart, pickup or delivery, time slots computed from opening hours, the order is sent to the restaurant's WhatsApp. Light and dark mode, no backend. Demo project with fictional data.
