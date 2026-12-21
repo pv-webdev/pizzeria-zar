@@ -12,14 +12,15 @@ Strona lokalu, przez którą klient sam składa zamówienie, a obsługa dostaje 
 - Odbiór albo dowóz: opłata za dowóz, darmowy dowóz od progu, minimalna kwota zamówienia
 - Godziny odbioru liczone z grafiku otwarcia; status „otwarte do…” aktualizowany na żywo
 - Walidacja formularza z czytelnymi komunikatami; zamówienie wysyłane jako gotowa wiadomość WhatsApp
-- Tryb jasny i ciemny, wersja mobilna, obsługa z klawiatury, `prefers-reduced-motion`
+- Kreator własnej pizzy w 3D (Three.js), wersja mobilna, obsługa z klawiatury
+- Strona nie łączy się z obcymi serwerami: fonty, zdjęcia i biblioteki są w repozytorium, zasady pilnuje CSP
 
 ## Uruchomienie
 
-To jedna strona statyczna: otwórz `index.html` albo uruchom `python -m http.server`. Numer WhatsApp lokalu ustawia się w stałej `WHATSAPP_NUMBER`, godziny w `HOURS`.
+Strona statyczna: `python -m http.server`, potem http://localhost:8000. Test koszyka i godzin: `node test.js`. Numer WhatsApp lokalu ustawia się w stałej `WHATSAPP_NUMBER`, godziny w `HOURS`.
 
-Projekt demonstracyjny: pizzeria, adres i telefon są fikcyjne. Zdjęcia: Unsplash.
+Projekt demonstracyjny: pizzeria, adres i telefon są fikcyjne. Zdjęcia: Unsplash. Fonty w `fonts/` mają własne licencje (OFL, Fontshare FFL).
 
 ---
 
-**EN.** A restaurant website with online ordering: filterable menu, persistent cart, pickup or delivery, time slots computed from opening hours, the order is sent to the restaurant's WhatsApp. Light and dark mode, no backend. Demo project with fictional data.
+**EN.** A restaurant website with online ordering: filterable menu, persistent cart, pickup or delivery, time slots computed from opening hours, the order is sent to the restaurant's WhatsApp. 3D pizza builder, no backend, no third-party requests. Demo project with fictional data.

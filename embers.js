@@ -1,5 +1,5 @@
-// 3D embers drifting over the whole page. Scrolling moves you through them (near ones faster), fast scrolling fans the fire.
-import * as THREE from "three";
+// 3D embers rising from the oven in the hero photo. Fast scrolling fans the fire. Nothing is drawn once the hero is off screen.
+import * as THREE from "./vendor/three.js";
 
 const canvas = document.querySelector("[data-3d]");
 if (canvas) start(canvas);
@@ -12,9 +12,7 @@ function start(canvas) {
     canvas.remove(); // no WebGL: the photo alone still works
     return;
   }
-  document.body.append(canvas); // a fixed layer over the page, not just the hero
-  canvas.classList.add("is-fixed");
-  const hero = document.querySelector(".hero");
+  const hero = canvas.parentElement;
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const narrow = matchMedia("(max-width: 760px)").matches;
   const perf3d = window.perf3d;
@@ -24,7 +22,7 @@ function start(canvas) {
   const camera = new THREE.PerspectiveCamera(55, 1, 0.1, 60);
   camera.position.set(0, 0, 9);
 
-  const N = narrow ? 360 : 1100;
+  const N = narrow ? 220 : 620;
   const pos = new Float32Array(N * 3), seed = new Float32Array(N), size = new Float32Array(N);
   for (let i = 0; i < N; i++) {
     pos[i * 3] = (Math.random() - 0.35) * (narrow ? 9 : 18); // a little more on the oven side
@@ -39,18 +37,17 @@ function start(canvas) {
   geo.setAttribute("aSize", new THREE.BufferAttribute(size, 1));
   geo.setDrawRange(0, perf3d.count(N)); // light mode draws a share of the embers
 
-  const uniforms = { uTime: { value: 0 }, uLift: { value: 0 }, uScroll: { value: 0 }, uPixel: { value: renderer.getPixelRatio() }, uWind: { value: new THREE.Vector2() } };
+  const uniforms = { uTime: { value: 0 }, uLift: { value: 0 }, uPixel: { value: renderer.getPixelRatio() }, uWind: { value: new THREE.Vector2() } };
   const mat = new THREE.ShaderMaterial({
     uniforms, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
     vertexShader: /* glsl */ `
-      uniform float uTime; uniform float uLift; uniform float uScroll; uniform float uPixel; uniform vec2 uWind;
+      uniform float uTime; uniform float uLift; uniform float uPixel; uniform vec2 uWind;
       attribute float aSeed; attribute float aSize;
       varying float vHeat; varying float vFade;
       void main() {
         vec3 p = position;
         float speed = 0.3 + aSeed * 0.9;
-        float depth = 1.0 + p.z / 6.0;                                   // near embers slide faster when you scroll
-        float y = mod(p.y + 6.0 + uLift * speed + uScroll * depth, 12.0) - 6.0;
+        float y = mod(p.y + 6.0 + uLift * speed, 12.0) - 6.0;
         float life = (y + 6.0) / 12.0;
         p.y = y;
         p.x += sin(uTime * 0.8 + aSeed * 40.0) * 0.35 * life + uWind.x * life * 1.6;
@@ -74,35 +71,35 @@ function start(canvas) {
   scene.add(new THREE.Points(geo, mat));
 
   const resize = () => {
-    renderer.setSize(innerWidth, innerHeight, false);
-    camera.aspect = innerWidth / innerHeight;
+    const w = hero.clientWidth, h = hero.clientHeight;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
     camera.updateProjectionMatrix();
   };
-  addEventListener("resize", resize);
+  new ResizeObserver(resize).observe(hero);
   resize();
   perf3d.onLite(() => { renderer.setPixelRatio(1); uniforms.uPixel.value = 1; geo.setDrawRange(0, perf3d.count(N)); resize(); });
 
   const pointer = new THREE.Vector2();
   addEventListener("pointermove", e => pointer.set(e.clientX / innerWidth - 0.5, e.clientY / innerHeight - 0.5), { passive: true });
 
-  const pxToWorld = () => (2 * 9 * Math.tan(THREE.MathUtils.degToRad(27.5))) / innerHeight;
   let last = performance.now(), lift = 0;
   const pace = reduce ? 0.55 : 1; // calmer, not frozen, with reduced motion
-  renderer.setAnimationLoop(now => {
+  const frame = now => {
     const dt = Math.min(0.05, (now - last) / 1000) * pace;
     last = now;
-    const s = window.scroll3d || { y: scrollY, velocity: 0 };
+    const s = window.scroll3d || { velocity: 0 };
     lift += dt * (1 + Math.min(4, Math.abs(s.velocity) * 0.06)); // scrolling fans the fire
     uniforms.uTime.value += dt;
     uniforms.uLift.value = lift;
-    uniforms.uScroll.value = s.y * pxToWorld();
     uniforms.uWind.value.x += (pointer.x - uniforms.uWind.value.x) * 0.03;
     camera.position.x += (pointer.x * 1.2 - camera.position.x) * 0.04;
     camera.position.y += (-pointer.y * 0.6 - camera.position.y) * 0.04;
     camera.lookAt(1, 0, 0);
-    // full strength over the hero, softer behind the reading parts of the page
-    const heroLeft = hero ? Math.min(1, Math.max(0, hero.getBoundingClientRect().bottom / innerHeight)) : 0;
-    canvas.style.opacity = (0.45 + 0.55 * heroLeft).toFixed(3);
     renderer.render(scene, camera);
-  });
+  };
+  new IntersectionObserver(([e]) => {
+    last = performance.now();
+    renderer.setAnimationLoop(e.isIntersecting ? frame : null);
+  }).observe(hero);
 }

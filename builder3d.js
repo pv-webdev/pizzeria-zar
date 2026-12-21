@@ -1,14 +1,8 @@
 // 3D pizza for "build your own": picked toppings fall onto the dough, removed ones fly off. The pizza turns slowly
 // and can be dragged round. Renders only while the section is on screen. The page script owns the order state and
 // tells this file about it through window.pizzaTops and the "pizza:tops" / "pizza:added" events.
-import * as THREE from "three";
-import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
-import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
-import { GTAOPass } from "three/addons/postprocessing/GTAOPass.js";
-import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
-import { BokehPass } from "three/addons/postprocessing/BokehPass.js";
-import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
+import * as THREE from "./vendor/three.js";
+import { RoomEnvironment, EffectComposer, RenderPass, GTAOPass, UnrealBloomPass, BokehPass, OutputPass } from "./vendor/three.js";
 
 // small seeded random, so every topping lands in the same nice spread each time
 function rng(seed) { return () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646; }
@@ -31,7 +25,7 @@ async function start(canvas) {
   } catch {
     // no WebGL: a photo stands in; the topping buttons, price and cart still work
     const img = new Image();
-    img.src = "https://images.unsplash.com/photo-1604068549290-dea0e4a305ca?w=900&h=900&fit=crop&q=75&auto=format";
+    img.src = "img/margherita.webp";
     img.alt = "";
     canvas.closest("[data-stage]")?.classList.add("flat");
     canvas.replaceWith(img);
@@ -40,24 +34,25 @@ async function start(canvas) {
   const perf3d = window.perf3d;
   // real photos for the sauce, cheese and toppings (cut and graded offline from free Unsplash photos).
   // Whatever doesn't load in time falls back to the painted textures below.
-  const NAMES = ["pizza-base", "salame", "pomodoro", "funghi", "foglia", "prosciutto"];
+  const NAMES = ["pizza-base", "rilievo", "crosta", "salame", "pomodoro", "funghi", "foglia", "prosciutto"];
   const loadTex = name => new Promise(res => new THREE.TextureLoader().load(`img/tex/${name}.webp`, t => {
-    t.colorSpace = THREE.SRGBColorSpace;
+    if (name !== "rilievo") t.colorSpace = THREE.SRGBColorSpace; // relief and gloss are data, not colour
     t.anisotropy = 8;
     res(t);
   }, undefined, () => res(null)));
   const got = await Promise.race([Promise.all(NAMES.map(loadTex)), new Promise(res => setTimeout(() => res([]), 6000))]);
   const photo = Object.fromEntries(NAMES.map((n, i) => [n, got[i] || null]));
   renderer.setPixelRatio(perf3d.dpr());
-  renderer.toneMapping = THREE.NeutralToneMapping;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; // film-like: reds stay tomato red instead of turning pink
+  renderer.toneMappingExposure = 1.05;
   perf3d.onLite(() => { renderer.setPixelRatio(1); resize(); });
 
   const scene = new THREE.Scene();
   { const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; pm.dispose(); }
-  scene.environmentIntensity = 0.6;
+  scene.environmentIntensity = 0.5;
   const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 50);
-  camera.position.set(0, 3.75, 4.05);
-  camera.lookAt(0, -0.15, 0);
+  camera.position.set(0, 3.3, 4.15);
+  camera.lookAt(0, -0.08, 0);
   camera.layers.enable(1); // layer 1: steam and sparks, left out of the AO and depth-of-field depth passes
   const fxCam = camera.clone();
   fxCam.layers.set(0);
@@ -65,13 +60,14 @@ async function start(canvas) {
   scene.background = tex(512, 512, (g, w) => {
     g.setTransform(0.7 * w, 0, 0, 0.6 * w, 0.5 * w, 0.6 * w);
     const gr = g.createRadialGradient(0, 0, 0, 0, 0, 1);
-    gr.addColorStop(0, "#4a1410"); gr.addColorStop(0.7, "#1f0709"); gr.addColorStop(1, "#120304");
+    gr.addColorStop(0, "#7c2a1a"); gr.addColorStop(0.7, "#360f0e"); gr.addColorStop(1, "#1d0707");
     g.fillStyle = gr; g.fillRect(-2, -2, 4, 4);
   });
-  const key = new THREE.DirectionalLight(0xffd9a8, 2.6);
-  key.position.set(2.5, 5, 3);
-  const rim = new THREE.DirectionalLight(0xff9a4a, 1.5); // backlight: glossy edges on cheese and toppings
-  rim.position.set(-3, 1.6, -3.5);
+  // lit like food photos: the main light comes low from behind, so cheese and oil glisten; a soft fill from the front
+  const key = new THREE.DirectionalLight(0xffdcb0, 3);
+  key.position.set(-2.6, 3.6, -3.2);
+  const rim = new THREE.DirectionalLight(0xffe2c4, 1.15);
+  rim.position.set(2.2, 3.4, 4);
   scene.add(key, rim);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -81,7 +77,7 @@ async function start(canvas) {
   key.shadow.bias = -0.0004;
   key.shadow.normalBias = 0.015;
   perf3d.onLite(() => { key.castShadow = false; });
-  const oven = new THREE.PointLight(0xff5a1f, 22, 9, 2); // the wood oven glowing off to one side
+  const oven = new THREE.PointLight(0xff8a3c, 12, 9, 2); // the wood oven glowing off to one side
   oven.position.set(-2.6, 0.9, -1.2);
   scene.add(oven);
 
@@ -166,8 +162,12 @@ async function start(canvas) {
     g.fillRect(0, 0, 1024, 20);
     for (let i = 0; i < 500; i++) { g.fillStyle = `rgba(255,246,228,${0.15 + r() * 0.3})`; g.fillRect(r() * 1024, 256 * (0.6 + r() * 0.4), 1.2, 1.2); } // flour
   });
-  const dough = { raw: doughTex(false), baked: doughTex(true) };
-  const doughMat = new THREE.MeshStandardMaterial({ map: dough.raw, roughness: 0.72 });
+  if (photo.crosta) { // a real, unrolled crust; mirrored twice round the rim, so the seams close
+    photo.crosta.wrapS = THREE.MirroredRepeatWrapping;
+    photo.crosta.repeat.x = 2;
+  }
+  const dough = photo.crosta ? { raw: photo.crosta, baked: photo.crosta } : { raw: doughTex(false), baked: doughTex(true) };
+  const doughMat = new THREE.MeshStandardMaterial({ map: dough.raw, color: photo.crosta ? 0xe9bd8c : 0xffffff, roughness: 0.78, envMapIntensity: 0.7 });
   const doughGeo = new THREE.LatheGeometry(prof, perf3d.lite ? 200 : 320);
   { // hand-stretched: the rim swells and dips a little all the way round (whole-number waves, so the seam closes)
     const pos = doughGeo.attributes.position, v = new THREE.Vector3(), r = rng(57);
@@ -263,7 +263,7 @@ async function start(canvas) {
     const i = fx | 0, j = fz | 0, tx = fx - i, tz = fz - j, o = j * F + i;
     return (field[o] * (1 - tx) + field[o + 1] * tx) * (1 - tz) + (field[o + F] * (1 - tx) + field[o + F + 1] * tx) * tz;
   };
-  const CH = 0.038; // cheese at its thickest
+  const CH = 0.05; // cheese at its thickest
   const cheeseH = (x, z) => sm(0.42, 1.05, fieldAt(x, z)) * CH;
   const restOn = (x, z, rad) => Math.max(cheeseH(x, z), cheeseH(x + rad, z), cheeseH(x - rad, z), cheeseH(x, z + rad), cheeseH(x, z - rad));
   const fieldCanvas = px => { // one pixel per field cell
@@ -338,9 +338,9 @@ async function start(canvas) {
     }
   });
   const baseMaps = baseImg ? { raw: photo["pizza-base"], baked: bakedPhoto(baseImg) } : { raw: baseTex(false), baked: baseTex(true) };
-  const roughMap = new THREE.CanvasTexture(fieldCanvas((f, d, o) => { d[o] = d[o + 1] = d[o + 2] = 255 * (0.44 - 0.2 * sm(0.3, 0.7, f)); d[o + 3] = 255; })); // cheese is shinier than sauce
-  const baseMat = new THREE.MeshPhysicalMaterial({ map: baseMaps.raw, roughnessMap: roughMap, roughness: 1, transparent: true, alphaTest: 0.02, clearcoat: 0.3, clearcoatRoughness: 0.35 });
-  const relief = tex(1024 * S, 1024 * S, g => {
+  const roughMap = photo.rilievo || new THREE.CanvasTexture(fieldCanvas((f, d, o) => { d[o] = d[o + 1] = d[o + 2] = 255 * (0.44 - 0.2 * sm(0.3, 0.7, f)); d[o + 3] = 255; })); // cheese is shinier than sauce
+  const baseMat = new THREE.MeshPhysicalMaterial({ color: 0xe8d2b4, map: baseMaps.raw, roughnessMap: roughMap, roughness: 1, transparent: true, alphaTest: 0.02, clearcoat: 0.3, clearcoatRoughness: 0.22, specularIntensity: 0.6, envMapIntensity: 0.45 });
+  const relief = photo.rilievo || tex(1024 * S, 1024 * S, g => {
     g.scale(S, S);
     g.fillStyle = "#808080"; g.fillRect(0, 0, 1024, 1024);
     const r = rng(77);
@@ -352,8 +352,8 @@ async function start(canvas) {
   });
   relief.colorSpace = THREE.NoColorSpace;
   baseMat.bumpMap = relief;
-  baseMat.bumpScale = baseImg ? 0.35 : 0.7;
-  if (baseImg) baseMat.color.set(0xeedfca); // the photo is already lit: keep the scene lights from washing it out
+  baseMat.bumpScale = photo.rilievo ? 3.5 : 0.7;
+  if (baseImg) baseMat.color.set(0xffffff);
   const N = perf3d.lite ? 110 : 200;
   const baseGeo = new THREE.PlaneGeometry(2 * R, 2 * R, N, N).rotateX(-Math.PI / 2);
   {
@@ -371,29 +371,51 @@ async function start(canvas) {
   const base = new THREE.Mesh(baseGeo, baseMat);
   base.receiveShadow = true;
   pizza.add(base);
-  if (!baseImg) { // a few glossy basil leaves resting on the cheese
+  { // basil with real volume, over the flat leaves of the photo: folded along the midrib, tips curling up
     const r = rng(43);
-    const leafSh = new THREE.Shape();
-    leafSh.moveTo(0, -0.12); leafSh.quadraticCurveTo(0.08, -0.05, 0.065, 0.03); leafSh.quadraticCurveTo(0.04, 0.11, 0, 0.13);
-    leafSh.quadraticCurveTo(-0.04, 0.11, -0.065, 0.03); leafSh.quadraticCurveTo(-0.08, -0.05, 0, -0.12);
-    const leafGeo = new THREE.ShapeGeometry(leafSh, 8).rotateX(-Math.PI / 2);
-    { const pos = leafGeo.attributes.position; for (let k = 0; k < pos.count; k++) pos.setY(k, pos.getY(k) + pos.getX(k) ** 2 * 2.2); leafGeo.computeVertexNormals(); }
-    const basil = new THREE.MeshPhysicalMaterial({ map: leafTex("#2c6b24", "rgba(150,210,100,.25)", "rgba(150,205,110,.3)"), roughness: 0.42, clearcoat: 0.6, side: THREE.DoubleSide });
-    for (let i = 0; i < 5; i++) {
-      const m = new THREE.Mesh(leafGeo, basil), an = r() * 6.28, d = 0.2 + r() * 0.65, x = Math.cos(an) * d, z = Math.sin(an) * d;
-      m.position.set(x, TOP + 0.008 + restOn(x, z, 0.08), z);
-      m.rotation.y = r() * 6.28;
-      m.scale.setScalar(1 + r() * 0.5);
-      m.castShadow = true;
+    const LEAVES = [[-0.28, -0.74, 2.2], [0.32, -0.62, 0.9], [-0.03, -0.37, 0.2], [-0.8, -0.1, 1.9], [-0.5, 0.45, 2.5], [0.39, 0.6, 1.4], [0.93, 0.13, 1.7]]; // x, z, turn
+    const NU = 14, NW = 10, geos = [0, 1, 2].map(() => {
+      const g = new THREE.PlaneGeometry(1, 1, NW, NU), pos = g.attributes.position, k = 0.8 + r() * 0.5, ph = r() * 6.28;
+      for (let i = 0; i < pos.count; i++) {
+        const w = pos.getX(i) * 2, t = pos.getY(i) + 0.5; // -1..1 across, 0..1 from stem to tip
+        const half = 0.105 * Math.sin(Math.PI * t ** 0.72) ** 0.8 * (1 - 0.25 * t);
+        const y = 0.045 * k * Math.abs(w) ** 1.4 * Math.sin(Math.PI * t) + 0.075 * k * (t - 0.45) ** 2 * 2 + 0.008 * Math.sin(t * 17 + w * 2 + ph) * Math.abs(w);
+        pos.setXYZ(i, w * half, y, (0.5 - t) * 0.38);
+      }
+      g.computeVertexNormals();
+      return g;
+    });
+    const map = photo.foglia ? photo.foglia.clone() : leafTex("#2c6b24", "rgba(150,210,100,.25)", "rgba(150,205,110,.3)");
+    if (photo.foglia) { map.repeat.set(0.8, 1); map.offset.set(0, 0); map.needsUpdate = true; } // its midrib sits 40% across
+    else { map.repeat.set(1, 1); map.offset.set(0, 0); }
+    const basil = new THREE.MeshPhysicalMaterial({ map, color: new THREE.Color(1, 1.3, 0.6), roughness: 0.5, clearcoat: 0.25, clearcoatRoughness: 0.35, envMapIntensity: 0.5, side: THREE.DoubleSide });
+    LEAVES.forEach(([x, z, turn], i) => {
+      const m = new THREE.Mesh(geos[i % 3], basil);
+      m.position.set(x, TOP + 0.012 + restOn(x, z, 0.08), z);
+      m.rotation.set((r() - 0.5) * 0.2, turn, (r() - 0.5) * 0.24);
+      m.scale.setScalar(0.85 + r() * 0.35);
+      m.castShadow = m.receiveShadow = true;
       pizza.add(m);
+    });
+  }
+  { // beads of olive oil catching the light
+    const r = rng(71), n = 60, oil = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 14, 8), new THREE.MeshPhysicalMaterial({ color: 0xd9811c, roughness: 0.06, clearcoat: 1, transparent: true, opacity: 0.5, depthWrite: false }), n), o = new THREE.Object3D();
+    for (let i = 0; i < n; i++) {
+      const an = r() * 6.283, d = Math.sqrt(r()) * 1.05, x = Math.cos(an) * d, z = Math.sin(an) * d, s = 0.007 + r() ** 3 * 0.024;
+      o.position.set(x, TOP + 0.003 + cheeseH(x, z), z);
+      o.scale.set(s * (1 + r() * 0.5), s * 0.35, s);
+      o.rotation.y = r() * 6.283;
+      o.updateMatrix();
+      oil.setMatrixAt(i, o.matrix);
     }
+    pizza.add(oil);
   }
   let baked = false;
   const setBaked = b => {
     baked = b;
     doughMat.map = b ? dough.baked : dough.raw;
+    if (photo.crosta) doughMat.color.set(b ? 0xdda66c : 0xe9bd8c); // a darker gold out of the oven
     baseMat.map = b ? baseMaps.baked : baseMaps.raw; // golden cheese with brown blisters, darker sauce
-    for (const k in live) for (const p of live[k]) p.drapes.forEach(x => { x.visible = b; });
   };
 
   // toppings: geometry, material, how many pieces, half-height, spacing
@@ -466,36 +488,42 @@ async function start(canvas) {
     side.reverse().forEach(([x, y]) => leaf.lineTo(-x, y));
   }
   const bend = (geo, k) => { const p = geo.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, p.getY(i) + p.getX(i) ** 2 * k); geo.computeVertexNormals(); return geo; };
-  const ham = new THREE.PlaneGeometry(0.5, 0.2, 20, 4);
-  { const p = ham.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, Math.sin(p.getX(i) * 22) * 0.022 + Math.sin(p.getY(i) * 30) * 0.008); }
+  const ham = new THREE.PlaneGeometry(0.5, 0.26, 36, 14); // a paper-thin slice: ragged oval, draped in soft folds
+  {
+    const p = ham.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+      const u = p.getX(i) / 0.25, w = p.getY(i) / 0.13;
+      const half = 0.13 * (1 - Math.abs(u) ** 3) ** 0.45 * (1 + 0.1 * Math.sin(u * 9 + 1) + 0.06 * Math.sin(u * 21 + w));
+      const fold = Math.sin(u * 8 + w * 1.6 + 0.8 * Math.sin(w * 2));
+      p.setXYZ(i, u * 0.21 + 0.018 * Math.cos(u * 8 + w * 1.6), w * half, 0.03 * fold + 0.012 * Math.sin(u * 19 - w * 4));
+    }
+  }
   ham.rotateX(-Math.PI / 2); ham.computeVertexNormals();
 
   const DEFS = {
-    salame: { geo: cup(new THREE.CylinderGeometry(0.17, 0.17, 0.024, 40, 1, false), 0.55), mat: [gloss(0x4a0a0e, { roughness: 0.5 }), gloss(0xffffff, { map: photo.salame || salamiFace, roughness: 0.3, clearcoat: 0.8 }), gloss(0x4a0a0e)], n: 9, h: 0.012, gap: 0.3 },
-    prosciutto: { geo: ham, mat: std(0xffffff, { map: photo.prosciutto || hamTex, roughness: 0.42, side: THREE.DoubleSide }), n: 6, h: 0.03, gap: 0.36, tilt: 0.12 },
+    salame: { geo: cup(new THREE.CylinderGeometry(0.17, 0.17, 0.024, 40, 1, false), 0.55), mat: [gloss(0x4a0a0e, { roughness: 0.5 }), gloss(0xffffff, { map: photo.salame || salamiFace, roughness: 0.34, clearcoat: 0.6, envMapIntensity: 0.7 }), gloss(0x4a0a0e)], n: 9, h: 0.012, gap: 0.3 },
+    prosciutto: { geo: ham, mat: std(0xffffff, { map: photo.prosciutto || hamTex, roughness: 0.42, side: THREE.DoubleSide }), n: 7, h: 0.034, gap: 0.36, tilt: 0.1 },
     cipolla: { geo: flat(new THREE.TorusGeometry(0.12, 0.011, 6, 36, Math.PI * 1.4)), mat: std(0xb05a8a, { roughness: 0.35 }), n: 8, h: 0.011, gap: 0.24 },
     funghi: { geo: new THREE.ExtrudeGeometry(mushroom, { depth: 0.007, bevelEnabled: true, bevelThickness: 0.003, bevelSize: 0.004, bevelSegments: 2 }).rotateX(-Math.PI / 2), mat: [std(0xffffff, { map: photo.funghi || mushTex, roughness: 0.6 }), std(0x7d5f40, { roughness: 0.8 })], n: 10, h: 0.004, gap: 0.24 },
-    olive: { geo: flat(new THREE.TorusGeometry(0.05, 0.026, 12, 24)), mat: gloss(0x2a1a22, { roughness: 0.2, clearcoat: 1 }), n: 12, h: 0.026, gap: 0.17 },
+    olive: { geo: flat(new THREE.TorusGeometry(0.056, 0.03, 14, 28)), mat: gloss(0x2a1a22, { roughness: 0.2, clearcoat: 1 }), n: 12, h: 0.03, gap: 0.17 },
     peperoncino: { geo: flat(new THREE.TorusGeometry(0.045, 0.017, 8, 20)), mat: std(0x3d8b2a, { roughness: 0.3 }), n: 12, h: 0.017, gap: 0.16 },
-    pomodorini: { geo: new THREE.CylinderGeometry(0.08, 0.068, 0.036, 28), mat: [gloss(0xc8200f, { roughness: 0.2, clearcoat: 1 }), gloss(0xffffff, { map: photo.pomodoro || tomatoCut, roughness: 0.22, clearcoat: 0.9 }), gloss(0xc8200f)], n: 9, h: 0.018, gap: 0.24 },
+    pomodorini: { geo: new THREE.CylinderGeometry(0.108, 0.094, 0.045, 32), mat: [gloss(0xc8200f, { roughness: 0.2, clearcoat: 1 }), gloss(0xe8a894, { map: photo.pomodoro || tomatoCut, roughness: 0.3, clearcoat: 0.5, envMapIntensity: 0.6 }), gloss(0xc8200f)], n: 8, h: 0.022, gap: 0.28 },
     rucola: { geo: bend(new THREE.ShapeGeometry(leaf, 6).rotateX(-Math.PI / 2), 3), mat: std(0xffffff, { map: photo.foglia || leafTex("#365f1f", "rgba(120,170,80,.16)", "rgba(160,195,120,.45)", false), roughness: 0.55, side: THREE.DoubleSide }), n: 14, h: 0.02, gap: 0.2, tilt: 0.25 },
   };
-  // where melted cheese can hang over a piece: distance from its middle and the height of its top (in its own units)
-  const DRAPE = { salame: [0.14, 0.024], prosciutto: [0.09, 0.02], cipolla: [0.12, 0.006], funghi: [0.09, 0.008], pomodorini: [0.07, 0.016] };
-  const blobGeo = new THREE.SphereGeometry(1, 20, 12);
-  const drapeMat = new THREE.MeshPhysicalMaterial({ color: 0xe6d6b4, roughness: 0.36, clearcoat: 0.5, clearcoatRoughness: 0.3, sheen: 0.4, sheenColor: new THREE.Color(0xfff0d0) });
   const ORDER = Object.keys(DEFS); // also the layer order, so flat pieces of different toppings never z-fight
 
   // where each topping's pieces rest: spread out with a minimum gap, inside the sauce
-  const spots = {};
+  const spots = {}, taken = [];
   for (const k of ORDER) {
     const d = DEFS[k], r = rng(hash(k)), out = [];
-    for (let tries = 0; out.length < d.n && tries < 600; tries++) {
+    for (let tries = 0; out.length < d.n && tries < 900; tries++) {
       const a = r() * Math.PI * 2, rad = Math.sqrt(r()) * 0.98;
       const x = Math.cos(a) * rad, z = Math.sin(a) * rad;
+      if (tries < 600 && taken.some(p => (p.x - x) ** 2 + (p.z - z) ** 2 < 0.024)) continue; // not right on top of another topping, while there is room
       if (out.every(p => (p.x - x) ** 2 + (p.z - z) ** 2 > d.gap ** 2)) out.push({ x, z, ry: r() * Math.PI * 2, tx: (r() - 0.5) * 2, tz: (r() - 0.5) * 2, sc: 0.84 + r() * 0.32 });
     }
     spots[k] = out;
+    taken.push(...out);
   }
 
   const live = {}; // topping -> pieces on (or falling to) the pizza
@@ -514,16 +542,7 @@ async function start(canvas) {
           m.rotation.set(s.tx * 1.2, s.ry, s.tz * 1.2);
           m.visible = false;
           pizza.add(m);
-          const dr = DRAPE[k], drapes = dr ? Array.from({ length: Math.random() < 0.35 ? 0 : 1 }, () => {
-            const c = new THREE.Mesh(blobGeo, drapeMat), an = Math.random() * 6.283;
-            c.position.set(Math.cos(an) * dr[0], dr[1] - 0.012, Math.sin(an) * dr[0]);
-            c.scale.set(0.025 + Math.random() * 0.015, 0.016, 0.05 + Math.random() * 0.03); // long along the edge
-            c.rotation.y = -an;
-            c.visible = baked;
-            m.add(c);
-            return c;
-          }) : [];
-          return { m, s, d, restY, drapes, vy: 0, delay: i * 0.045 + Math.random() * 0.12 + (bake ? Math.max(0, 2.5 - bake.t) : 0), landed: false }; // in the oven: wait for the dome
+          return { m, s, d, restY, vy: 0, delay: i * 0.045 + Math.random() * 0.12 + (bake ? Math.max(0, 2.5 - bake.t) : 0), landed: false }; // in the oven: wait for the dome
         });
       } else if (!want && live[k]) {
         live[k].forEach(p => { p.t = 0; p.vy = 2 + Math.random() * 1.5; leaving.push(p); });
@@ -587,13 +606,13 @@ async function start(canvas) {
   let bake = null;
   const puffTex = tex(128, 128, (g, w) => { const gr = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); gr.addColorStop(0, "rgba(255,255,255,.55)"); gr.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = gr; g.fillRect(0, 0, w, w); });
   const puffs = Array.from({ length: 8 }, () => {
-    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: puffTex, transparent: true, depthWrite: false, opacity: 0 }));
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: puffTex, color: 0xffdcc0, transparent: true, depthWrite: false, opacity: 0 }));
     sp.visible = false;
     sp.layers.set(1);
     scene.add(sp);
     return { sp, t: 9, amp: 0 };
   });
-  const steam = () => puffs.forEach((p, i) => { p.t = -i * 0.18; p.amp = 0.14; p.x = (Math.random() - 0.5) * 1.6; p.z = (Math.random() - 0.5) * 1.2; });
+  const steam = () => puffs.forEach((p, i) => { p.t = -i * 0.18; p.amp = 0.09; p.x = (Math.random() - 0.5) * 1.6; p.z = (Math.random() - 0.5) * 1.2; });
 
   // turning: slow by itself, faster when dragged, a quick happy spin when added to the cart
   let vel = 0.25, hop = 0, hopV = 0, dragging = false, lastX = 0, lastT = 0;

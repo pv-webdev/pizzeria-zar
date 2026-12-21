@@ -2,6 +2,8 @@
 <html lang="pl">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Żar | Pizzeria neapolitańska, Wrocław Nadodrze</title>
 <meta name="description" content="Pizza neapolitańska z pieca opalanego drewnem. Zamów online z odbiorem albo dowozem po Nadodrzu.">
@@ -17,16 +19,21 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#1a0608">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2216%22 fill=%22%23ffb23e%22/%3E%3Ctext x=%2216%22 y=%2222%22 font-family=%22Arial%22 font-weight=%22700%22 font-size=%2217%22 text-anchor=%22middle%22 fill=%22%231a0608%22%3E%C5%BB%3C/text%3E%3C/svg%3E">
-<link rel="preconnect" href="https://images.unsplash.com">
-<link rel="preload" as="image" href="https://images.unsplash.com/photo-1579751626657-72bc17010498?w=1800&h=1200&fit=crop&q=80&auto=format">
-<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=clash-display@600,700&display=swap">
-<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600&display=swap">
-<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css" integrity="sha384-6p9AefaqUhEVheRlj1mpAkbngHXy9mbYMrIdcIt4Jlc9lOLIablJq3bBsLOjGwZ7" crossorigin="anonymous">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.3.30/dist/lenis.css" integrity="sha384-gvLq/iOMNnPchdosgVym5huSVkKipHCQaqSw2Eg0V52Mzmlf169ZOsXcNc2cNu8x" crossorigin="anonymous">
-<!-- Clash Display and General Sans have no Cyrillic: UA and RU switch to Geologica and Onest; fonts download only when used -->
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geologica:wght@600;700&family=Onest:wght@400;500;600&display=swap">
+<link rel="canonical" href="https://pv-webdev.github.io/pizzeria-zar/">
+<link rel="preload" as="font" type="font/woff2" href="fonts/ClashDisplay-Bold.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="fonts/GeneralSans-Regular.woff2" crossorigin>
 <style>
+@font-face { font-family: "Clash Display"; font-weight: 600; font-display: swap; src: url("fonts/ClashDisplay-Semibold.woff2") format("woff2"); }
+@font-face { font-family: "Clash Display"; font-weight: 700; font-display: swap; src: url("fonts/ClashDisplay-Bold.woff2") format("woff2"); }
+@font-face { font-family: "General Sans"; font-weight: 400; font-display: swap; src: url("fonts/GeneralSans-Regular.woff2") format("woff2"); }
+@font-face { font-family: "General Sans"; font-weight: 500; font-display: swap; src: url("fonts/GeneralSans-Medium.woff2") format("woff2"); }
+@font-face { font-family: "General Sans"; font-weight: 600; font-display: swap; src: url("fonts/GeneralSans-Semibold.woff2") format("woff2"); }
+@font-face { font-family: "Geologica"; font-weight: 600 700; font-display: swap; src: url("fonts/geologica-cyr.woff2") format("woff2"); unicode-range: U+0400-045F, U+0490-0491, U+20B4, U+2116; }
+@font-face { font-family: "Onest"; font-weight: 400 700; font-display: swap; src: url("fonts/onest-cyr.woff2") format("woff2"); unicode-range: U+0400-045F, U+0490-0491, U+20B4, U+2116; }
+@font-face { font-family: "Phosphor"; font-display: block; src: url("fonts/icons.woff2") format("woff2"); }
+.ph { font-family: "Phosphor" !important; font-style: normal; font-weight: 400; line-height: 1; speak: never; text-transform: none; -webkit-font-smoothing: antialiased; }
+.ph-check::before { content: "\e182"; } .ph-check-circle::before { content: "\e184"; } .ph-clock::before { content: "\e19a"; } .ph-fire::before { content: "\e242"; } .ph-globe::before { content: "\e288"; } .ph-minus::before { content: "\e32a"; } .ph-moped::before { content: "\e824"; } .ph-pepper::before { content: "\e94a"; } .ph-phone::before { content: "\e3b8"; } .ph-pizza::before { content: "\e796"; } .ph-plus::before { content: "\e3d4"; } .ph-shopping-bag::before { content: "\e416"; } .ph-storefront::before { content: "\e470"; } .ph-whatsapp-logo::before { content: "\e5d0"; } .ph-x::before { content: "\e4f6"; }
+html.lenis, html.lenis body { height: auto; } .lenis:not(.lenis-autoToggle).lenis-stopped { overflow: clip; } .lenis [data-lenis-prevent], .lenis [data-lenis-prevent-wheel], .lenis [data-lenis-prevent-touch], .lenis [data-lenis-prevent-vertical], .lenis [data-lenis-prevent-horizontal] { overscroll-behavior: contain; } .lenis.lenis-smooth iframe { pointer-events: none; } .lenis.lenis-autoToggle { transition-property: overflow; transition-duration: 1ms; transition-behavior: allow-discrete; }
 /* One deep theme: wine and saffron, like embers in a wood oven */
 :root {
   --bg: #1a0608; --surface: #25090d; --ink: #f7ead9; --muted: #c9a99a; --line: #43171c;
@@ -40,6 +47,8 @@
 }
 :root:lang(uk), :root:lang(ru) { --display: "Geologica", system-ui, sans-serif; --body: "Onest", system-ui, sans-serif; }
 * { box-sizing: border-box; }
+.skip { position: fixed; left: 16px; top: -80px; z-index: 60; padding: 14px 20px; border-radius: 10px; background: var(--accent); color: var(--accent-ink); font-weight: 600; text-decoration: none; }
+.skip:focus { top: 12px; }
 html { scroll-behavior: smooth; scroll-padding-top: 76px; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 400 17px/1.6 var(--body); -webkit-font-smoothing: antialiased; }
 img { display: block; max-width: 100%; }
@@ -88,8 +97,9 @@ p { margin: 0; }
 .hero .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 34px; }
 .hero .btn-primary { background: var(--accent); color: var(--accent-ink); }
 [data-tilt] { transition: transform .5s var(--ease); will-change: transform; }
-.embers { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; pointer-events: none; }
-.embers.is-fixed { position: fixed; z-index: 15; mix-blend-mode: screen; }
+/* embers fade out before they reach the text */
+.embers { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; pointer-events: none; -webkit-mask-image: linear-gradient(90deg, transparent 34%, #000 62%); mask-image: linear-gradient(90deg, transparent 34%, #000 62%); }
+@media (max-width: 760px) { .embers { -webkit-mask-image: linear-gradient(#000 28%, transparent 52%); mask-image: linear-gradient(#000 28%, transparent 52%); } }
 .hero-inner { position: relative; z-index: 1; }
 
 /* menu */
@@ -97,7 +107,7 @@ section { padding-block: 104px; }
 .menu-head { display: grid; gap: 22px; margin-bottom: 40px; }
 .menu-head p { max-width: 58ch; }
 .chips { display: flex; flex-wrap: wrap; gap: 10px; }
-.chip { min-height: 42px; padding: 0 18px; border-radius: 999px; border: 1.5px solid var(--line); background: transparent; color: var(--ink); font: 500 15px/1 var(--body); cursor: pointer; transition: background-color .2s, border-color .2s, color .2s; }
+.chip { min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1.5px solid var(--line); background: transparent; color: var(--ink); font: 500 15px/1 var(--body); cursor: pointer; transition: background-color .2s, border-color .2s, color .2s; }
 .chip:hover { border-color: var(--ink); }
 .chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
 .grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px; }
@@ -111,7 +121,7 @@ section { padding-block: 104px; }
 .pizza p { font-size: 15px; line-height: 1.5; color: var(--muted); flex: 1; }
 .pizza-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; }
 .price { font: 600 22px/1 var(--display); }
-.add { min-height: 42px; padding: 0 16px; font-size: 15px; }
+.add { min-height: 44px; padding: 0 16px; font-size: 15px; }
 .add.done { background: var(--ink); color: var(--bg); }
 .tag-hot { color: var(--accent); font-size: 18px; vertical-align: 2px; }
 .empty-filter { grid-column: 1 / -1; padding: 48px; text-align: center; color: var(--muted); }
@@ -124,7 +134,7 @@ section { padding-block: 104px; }
 .cell-photo { grid-row: span 2; grid-column: span 2; color: var(--on-night); border: 0; padding: 36px; }
 .cell-photo img, .cell-wide img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
 .cell-photo::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg, rgb(18 3 4 / .85), rgb(18 3 4 / .1) 60%); }
-.cell-photo h3 { font-size: clamp(30px, 3vw, 42px); max-width: 15ch; }
+.cell-photo h3 { font-size: clamp(25px, 2.8vw, 40px); max-width: 17ch; }
 .cell-photo p { color: rgb(243 241 236 / .85); }
 .cell, .cell-photo, .cell-wide { isolation: isolate; }
 .cell-accent { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
@@ -196,7 +206,7 @@ dialog.cart[open] { animation: slide .45s var(--ease); }
 .form-error { margin-bottom: 12px; padding: 12px 14px; border-radius: var(--r-input); background: var(--accent-soft); color: var(--ink); font-weight: 500; font-size: 15px; }
 .cart-foot .btn { width: 100%; }
 .sent { display: grid; justify-items: center; gap: 12px; padding: 56px 12px; text-align: center; }
-.sent i { font-size: 52px; color: #2f9e5b; }
+.sent > i { font-size: 52px; color: #2f9e5b; }
 .sent h3 { font-size: 28px; }
 
 /* mobile cart bar */
@@ -242,6 +252,7 @@ dialog.cart[open] { animation: slide .45s var(--ease); }
   .pizza-foot { flex-direction: column; align-items: stretch; }
   .bento { grid-template-columns: minmax(0, 1fr); }
   .cell-photo, .cell-wide { grid-column: auto; }
+  .cell-photo::before { background: linear-gradient(0deg, rgb(18 3 4 / .92) 40%, rgb(18 3 4 / .1) 85%); }
   .cell { min-height: 200px; }
   .lunch-band { padding: 32px 26px; }
   .bar { position: fixed; z-index: 15; left: 12px; right: 12px; bottom: 12px; display: none; }
@@ -327,11 +338,12 @@ fieldset.seg { border: 0; margin-inline: 0; min-width: 0; }
 </style>
 </head>
 <body>
+<a class="skip" href="#main" data-i18n="skip">Przejdź do treści</a>
 
 <header class="top">
   <div class="wrap">
     <a class="logo" href="#"><span class="logo-mark" aria-hidden="true"><i class="ph ph-fire"></i></span>Żar</a>
-    <nav class="nav" data-i18n-attr="aria-label:nav.label">
+    <nav class="nav" data-i18n-attr="aria-label:nav.label" aria-label="Główna">
       <a href="#menu" data-i18n="nav.menu">Menu</a>
       <a href="#kreator" data-i18n="nav.builder">Złóż pizzę</a>
       <a href="#ciasto" data-i18n="nav.dough">Ciasto i piec</a>
@@ -349,17 +361,17 @@ fieldset.seg { border: 0; margin-inline: 0; min-width: 0; }
           <option value="ru" lang="ru">RU</option>
         </select>
       </label>
-      <button class="btn btn-primary cart-btn" type="button" data-open-cart data-i18n-attr="aria-label:cart.open">
+      <button class="btn btn-primary cart-btn" type="button" data-open-cart data-i18n-attr="aria-label:cart.open" aria-label="Otwórz koszyk">
         <i class="ph ph-shopping-bag" aria-hidden="true"></i><span data-i18n="cart">Koszyk</span><span class="cart-count" data-count>0</span>
       </button>
     </div>
   </div>
 </header>
 
-<main>
+<main id="main">
   <section class="hero" aria-labelledby="hero-title">
     <canvas class="embers" data-3d aria-hidden="true"></canvas>
-    <img class="hero-bg" src="https://images.unsplash.com/photo-1579751626657-72bc17010498?w=1800&h=1200&fit=crop&q=80&auto=format" data-i18n-attr="alt:hero.alt" alt="" width="1800" height="1200" fetchpriority="high">
+    <img class="hero-bg" src="img/hero.webp" srcset="img/hero-900.webp 900w, img/hero.webp 1800w" sizes="100vw" data-i18n-attr="alt:hero.alt" alt="Pizza neapolitańska na desce przed rozpalonym piecem" width="1800" height="1200" fetchpriority="high">
     <div class="wrap hero-inner">
       <div class="hero-copy">
         <span class="eyebrow" data-i18n="hero.eyebrow">Pizzeria neapolitańska, Wrocław Nadodrze</span>
@@ -377,8 +389,8 @@ fieldset.seg { border: 0; margin-inline: 0; min-width: 0; }
     <div class="wrap">
       <div class="menu-head" data-reveal>
         <h2 id="menu-title" data-i18n="menu.title">Menu</h2>
-        <p class="muted" data-i18n="menu.sub">Wszystkie pizze mają 32 cm.</p>
-        <div class="chips" role="group" data-i18n-attr="aria-label:menu.filter">
+        <p class="muted" data-i18n="menu.sub">Wszystkie pizze mają 32 cm. Dodaj do koszyka, wybierz odbiór albo dowóz i wyślij zamówienie na WhatsApp. Bez aplikacji i bez prowizji.</p>
+        <div class="chips" role="group" data-i18n-attr="aria-label:menu.filter" aria-label="Filtruj menu">
           <button class="chip" type="button" data-filter="all" aria-pressed="true" data-i18n="f.all">Wszystkie</button>
           <button class="chip" type="button" data-filter="klasyczne" aria-pressed="false" data-i18n="f.classic">Klasyczne</button>
           <button class="chip" type="button" data-filter="wege" aria-pressed="false" data-i18n="f.veg">Wegetariańskie</button>
@@ -392,13 +404,13 @@ fieldset.seg { border: 0; margin-inline: 0; min-width: 0; }
   <section id="kreator" aria-labelledby="b-title" data-depth>
     <div class="wrap builder">
       <div class="stage" data-stage>
-        <canvas data-builder3d role="img" data-i18n-attr="aria-label:b.alt"></canvas>
-        <p class="stage-hint" data-i18n="b.hint"></p>
+        <canvas data-builder3d role="img" data-i18n-attr="aria-label:b.alt" aria-label="Podgląd 3D twojej pizzy"></canvas>
+        <p class="stage-hint" data-i18n="b.hint">Przeciągnij pizzę, żeby ją obrócić</p>
       </div>
       <div class="b-panel">
         <h2 id="b-title" data-i18n="b.title">Złóż swoją pizzę</h2>
         <p class="muted" data-b-sub></p>
-        <div class="tops" role="group" data-i18n-attr="aria-label:b.tops" data-tops></div>
+        <div class="tops" role="group" data-i18n-attr="aria-label:b.tops" data-tops aria-label="Dodatki"></div>
         <p class="b-count" data-b-count aria-live="polite"></p>
         <div class="b-foot">
           <span class="b-price" data-b-price>32 zł</span>
@@ -414,22 +426,22 @@ fieldset.seg { border: 0; margin-inline: 0; min-width: 0; }
       <h2 id="ciasto-title" data-reveal data-i18n="why.title">Skąd ten smak</h2>
       <div class="bento">
         <div class="cell cell-photo" data-reveal data-tilt="4">
-          <img src="https://images.unsplash.com/photo-1541745537411-b8046dc6d66c?w=1100&h=1100&fit=crop&q=80&auto=format" data-i18n-attr="alt:why.img1" alt="" loading="lazy" width="1100" height="1100">
+          <img src="img/dough.webp" data-i18n-attr="alt:why.img1" alt="Kawałek pizzy z ciągnącym się serem" loading="lazy" width="1100" height="1100">
           <h3 data-i18n="why.lead.h">Robimy jedną rzecz: pizzę neapolitańską</h3>
-          <p data-i18n="why.lead.p"></p>
+          <p data-i18n="why.lead.p">Mąka typu 00, pomidory San Marzano, fior di latte z Kampanii. Krótkie menu, które zmieniamy z sezonem.</p>
         </div>
         <div class="cell" data-reveal data-tilt="6">
           <span class="big">48 h</span>
-          <p data-i18n="why.48"></p>
+          <p data-i18n="why.48">Tyle dojrzewa ciasto w chłodni. Jest lekkie i nie ciąży po zjedzeniu.</p>
         </div>
         <div class="cell cell-accent" data-reveal data-tilt="6">
           <span class="big">450°C</span>
-          <p data-i18n="why.450"></p>
+          <p data-i18n="why.450">Piec opalany drewnem bukowym. Brzegi się przypiekają, środek zostaje miękki.</p>
         </div>
         <div class="cell cell-wide" data-reveal data-tilt="4">
-          <img src="https://images.unsplash.com/photo-1600028068383-ea11a7a101f3?w=1100&h=600&fit=crop&q=80&auto=format" data-i18n-attr="alt:why.img2" alt="" loading="lazy" width="1100" height="600">
+          <img src="img/lunch.webp" data-i18n-attr="alt:why.img2" alt="Ręka bierze kawałek pizzy margherity" loading="lazy" width="1100" height="600">
           <span class="big">90 s</span>
-          <p data-i18n="why.90"></p>
+          <p data-i18n="why.90">Tyle pizza spędza w piecu. Na odbiór czekasz około 15 minut.</p>
         </div>
       </div>
     </div>
@@ -440,16 +452,16 @@ fieldset.seg { border: 0; margin-inline: 0; min-width: 0; }
       <div class="lunch-band" data-reveal>
         <div>
           <h2 id="lunch-title" data-i18n="lunch.title">Lunch: pizza i lemoniada</h2>
-          <p data-i18n="lunch.sub"></p>
+          <p data-i18n="lunch.sub">Wtorek do piątku, 12:00-15:00. Margherita, Spinaci albo Funghi e cipolla. Na miejscu i na wynos.</p>
         </div>
-        <span class="lunch-price" data-i18n-attr="aria-label:lunch.aria">36 zł</span>
+        <span class="lunch-price" data-i18n-attr="aria-label:lunch.aria" aria-label="36 złotych">36 zł</span>
       </div>
     </div>
   </section>
 
   <section id="lokal" aria-labelledby="lokal-title" data-depth>
     <div class="wrap place">
-      <img src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=1200&h=1000&fit=crop&q=80&auto=format" data-i18n-attr="alt:place.alt" alt="" loading="lazy" width="1200" height="1000" data-reveal>
+      <img src="img/place.webp" data-i18n-attr="alt:place.alt" alt="Wnętrze pizzerii z drewnianymi stołami" loading="lazy" width="1200" height="1000" data-reveal>
       <div data-reveal>
         <h2 id="lokal-title">ul. Ceglana 14, Nadodrze</h2>
         <p class="status" data-status role="status"></p>
@@ -461,8 +473,8 @@ fieldset.seg { border: 0; margin-inline: 0; min-width: 0; }
         </dl>
         <div class="contact">
           <a href="tel:+48713000000"><i class="ph ph-phone" aria-hidden="true"></i>+48 71 300 00 00</a>
-          <span><i class="ph ph-moped" aria-hidden="true"></i><span data-i18n="c.delivery"></span></span>
-          <span><i class="ph ph-clock" aria-hidden="true"></i><span data-i18n="c.last"></span></span>
+          <span><i class="ph ph-moped" aria-hidden="true"></i><span data-i18n="c.delivery">Dowóz 9 zł, od 80 zł za darmo</span></span>
+          <span><i class="ph ph-clock" aria-hidden="true"></i><span data-i18n="c.last">Zamówienia do 30 minut przed zamknięciem</span></span>
         </div>
       </div>
     </div>
@@ -472,7 +484,7 @@ fieldset.seg { border: 0; margin-inline: 0; min-width: 0; }
 <footer>
   <div class="wrap">
     <span data-i18n="footer.copy">© Żar, pizzeria neapolitańska</span>
-    <span data-i18n="footer.demo"></span>
+    <span data-i18n="footer.demo">Projekt demonstracyjny: pizzeria, adres i numer telefonu są fikcyjne. Zdjęcia: Unsplash.</span>
   </div>
 </footer>
 
@@ -487,7 +499,7 @@ fieldset.seg { border: 0; margin-inline: 0; min-width: 0; }
   <form class="cart-inner" novalidate>
     <div class="cart-head">
       <h2 id="cart-title" data-i18n="cart.title">Twoje zamówienie</h2>
-      <button class="icon-btn" type="button" data-close data-i18n-attr="aria-label:cart.close"><i class="ph ph-x" aria-hidden="true"></i></button>
+      <button class="icon-btn" type="button" data-close data-i18n-attr="aria-label:cart.close" aria-label="Zamknij koszyk"><i class="ph ph-x" aria-hidden="true"></i></button>
     </div>
 
     <div class="cart-body">
@@ -502,8 +514,9 @@ fieldset.seg { border: 0; margin-inline: 0; min-width: 0; }
       <div class="sent" data-sent role="status" hidden>
         <i class="ph ph-check-circle" aria-hidden="true"></i>
         <h3 data-i18n="sent.title">Zamówienie gotowe</h3>
-        <p class="muted" data-i18n="sent.p"></p>
-        <button class="btn btn-ghost" type="button" data-close data-i18n="close">Zamknij</button>
+        <p class="muted" data-i18n="sent.p">Otworzyliśmy WhatsApp z treścią zamówienia. Wyślij wiadomość, a potwierdzimy godzinę. Koszyk zostaje, dopóki nie potwierdzisz.</p>
+        <a class="btn btn-ghost" data-wa target="_blank" rel="noopener"><i class="ph ph-whatsapp-logo" aria-hidden="true"></i><span data-i18n="sent.again">Otwórz WhatsApp ponownie</span></a>
+        <button class="btn btn-primary" type="button" data-sent-done data-i18n="sent.done">Wysłane, wyczyść koszyk</button>
       </div>
 
       <div data-details>
@@ -516,7 +529,7 @@ fieldset.seg { border: 0; margin-inline: 0; min-width: 0; }
         <div class="field" data-address hidden>
           <label for="f-address" data-i18n="f.address">Adres dostawy</label>
           <input id="f-address" name="address" autocomplete="street-address" aria-describedby="h-address">
-          <span class="hint" id="h-address" data-i18n="f.addressHint"></span>
+          <span class="hint" id="h-address" data-i18n="f.addressHint">Dowozimy po Nadodrzu i okolicach. Minimalne zamówienie 45 zł.</span>
         </div>
         <div class="field">
           <label for="f-name" data-i18n="f.name">Imię</label>
@@ -525,7 +538,7 @@ fieldset.seg { border: 0; margin-inline: 0; min-width: 0; }
         <div class="field">
           <label for="f-phone" data-i18n="f.phone">Telefon</label>
           <input id="f-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" aria-describedby="h-phone">
-          <span class="hint" id="h-phone" data-i18n="f.phoneHint"></span>
+          <span class="hint" id="h-phone" data-i18n="f.phoneHint">Zadzwonimy tylko, jeśli coś się zmieni.</span>
         </div>
         <div class="field">
           <label for="f-time" data-i18n="f.time">Godzina</label>
@@ -533,7 +546,7 @@ fieldset.seg { border: 0; margin-inline: 0; min-width: 0; }
         </div>
         <div class="field">
           <label for="f-notes" data-i18n="f.notes">Uwagi (opcjonalnie)</label>
-          <textarea id="f-notes" name="notes" data-i18n-attr="placeholder:f.notesPh"></textarea>
+          <textarea id="f-notes" name="notes" data-i18n-attr="placeholder:f.notesPh" placeholder="Np. bez bazylii, kod do domofonu"></textarea>
         </div>
       </div>
     </div>
@@ -550,345 +563,13 @@ fieldset.seg { border: 0; margin-inline: 0; min-width: 0; }
   </form>
 </dialog>
 
-<script type="importmap">{
- "imports": {
-  "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
-  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
- },
- "integrity": {
-  "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js": "sha384-T/E3B9AvPtLn5PKD7aTSFqizQcA4kHDfU0lub7u0fvM4w9BMGcSb3yI7r5LqMAMn",
-  "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.core.js": "sha384-drH6BueSlcvoXCwAqWkNJvXwu2Ax3mnGOmZnIXaomedIw+uXSP9Bf/XIUINgLUW+",
-  "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/environments/RoomEnvironment.js": "sha384-/H49oz0ZtMgJNgMZ+OhhuMuKBOsaiC3kY0/PZSvgJJXAOJJwmSBJjzlV5lJul3MB",
-  "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/postprocessing/BokehPass.js": "sha384-YeIVuj/RgHsT9ZYMX77NAyiQYYhPRaabDrCcTENg3Knb8ejorqr9Mpp+S2pEzlmw",
-  "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/postprocessing/EffectComposer.js": "sha384-9Rdp95mYHRj8gGxPz4TqkDaCUh8rd67b7V5slkjz7GA9uNXtykhptQdEPPOocbUn",
-  "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/postprocessing/GTAOPass.js": "sha384-oTi9DgBTL6U64qarlFAsQxVmVErqYgUmG7uTcLfvv4oDYbf5jb0yLADpDdvPCEqE",
-  "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/postprocessing/OutputPass.js": "sha384-3IFYrRLOw90S3gt5Xi3JVTJrETpklthjLSmnmeyqxQmh1knUIaGPwbRsk35kgNoW",
-  "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/postprocessing/RenderPass.js": "sha384-uXlYrFHzQTAiW5xsJFs0kB/Pym7jA0qunZ+aS1V25CJ1MjaKbgNQv5SjoEzNoa4F",
-  "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/postprocessing/UnrealBloomPass.js": "sha384-J699EvlO1FVuoaUhw+StnAgeSEEK6d2YjxWcmFt5WIQznsMXDgyfAY5Q4F7fhSgn",
-  "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/postprocessing/Pass.js": "sha384-927X5fcqlqKPsXZV1w3tv5BZx797OXX3D/TDJk0FHwJd12z58B5aqS77g5LZoprI",
-  "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/shaders/BokehShader.js": "sha384-RLckO+zh6ST998pqVGL+RaZKpDCvQHWIDNnk0kezwA2PIcnc1fQS1KIULKioG0fH",
-  "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/shaders/CopyShader.js": "sha384-Hxod3deUgRexb42wOr+7J8ySu/QNr1oXlCfY9bivrSKBseng+R34eirHq/Rvvxee",
-  "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/postprocessing/ShaderPass.js": "sha384-0DjIyth2/18aCmCo4x7GEOqSJTu3uNx5ptRg+rlkZ7zs9MlNfUXVEhbUuzVzglaG",
-  "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/postprocessing/MaskPass.js": "sha384-5MFlCMNYgjI2KQDXH12DjwyKtWiXRsrFMMGKIP3pCQemWtt1INLwPKwZDF0TEKG9",
-  "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/shaders/GTAOShader.js": "sha384-SCRMvjEEzh20no4B2S/0cxamg+AJKPCjmrIPaKuKQcIIWP/HWzCl4Y/J/8Mn24T1",
-  "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/shaders/PoissonDenoiseShader.js": "sha384-IwS0LXLcY7j+Whqc0TSbPB1RzxcsT1PZldJy7lTJTpNg0wdkUY0a+tvpBrCvwWxt",
-  "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/math/SimplexNoise.js": "sha384-IwC6d45K1GYEOKIe6xPySXxRzXCN862+MGz2r55ZDvPrc1LxaLCbaKWCRGLAFk16",
-  "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/shaders/OutputShader.js": "sha384-7B5u2okAR4bArb4emcYnTiZPFpV3wPNvV3ZY9xre0xp3cNKs2TeaYiOyMDa/bDAi",
-  "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/shaders/LuminosityHighPassShader.js": "sha384-pJrfb1+CmauCtIjocA5YIJaosvBlTpTYBJLn6km9pktlMGoyTXhviuXjgzV2jcns"
- }
-}</script>
-<script src="https://cdn.jsdelivr.net/npm/lenis@1.3.30/dist/lenis.min.js" integrity="sha384-z+kih++H4MusvnV4RVSUxpzFn/GVoeNl+dnM4RUkmy8lIBvvB4E1q9sINYhS9Bcj" crossorigin="anonymous"></script>
+<script src="vendor/lenis.min.js" defer></script>
+<script src="i18n.js" defer></script>
+<script src="hours.js" defer></script>
+<script src="app.js" defer></script>
 <script src="scroll3d.js" defer></script>
 <script src="fx.js" defer></script>
-<script type="module" src="embers.js"></script>
-<script type="module" src="builder3d.js"></script>
 <script src="tilt.js" defer></script>
-<script src="i18n.js"></script>
-<script>
-// shortcut: empty number opens WhatsApp's contact picker; set the pizzeria's number (e.g. "48713000000") for a real client
-const WHATSAPP_NUMBER = "";
-const DELIVERY_FEE = 9, FREE_FROM = 80, MIN_DELIVERY = 45, LAST_ORDER_MIN = 30;
-// day index from Date.getDay(): 0 = Sunday; null = closed
-const HOURS = { 0: [13, 21], 1: null, 2: [12, 22], 3: [12, 22], 4: [12, 22], 5: [12, 23], 6: [12, 23] };
-
-const img = (id, w = 600) => `https://images.unsplash.com/photo-${id}?w=${w}&h=${w}&fit=crop&q=75&auto=format`;
-const MENU = [
-  { id: "margherita", name: "Margherita", price: 34, tags: ["klasyczne", "wege"], img: "1604068549290-dea0e4a305ca" },
-  { id: "bufala", name: "Bufala", price: 42, tags: ["klasyczne", "wege"], img: "1595854341625-f33ee10dbf94" },
-  { id: "diavola", name: "Diavola", price: 39, tags: ["klasyczne", "ostre"], img: "1628840042765-356cda07504e" },
-  { id: "salame-olive", name: "Salame e olive", price: 40, tags: ["ostre"], img: "1458642849426-cfb724f15ef7" },
-  { id: "parma", name: "Parma e rucola", price: 46, tags: [], img: "1528137871618-79d2761e3fd5" },
-  { id: "spinaci", name: "Spinaci", price: 38, tags: ["wege"], img: "1593560708920-61dd98c46a4e" },
-  { id: "formaggi", name: "Quattro formaggi", price: 43, tags: ["wege"], img: "1620374645498-af6bd681a0bd" },
-  { id: "funghi", name: "Funghi e cipolla", price: 37, tags: ["wege"], img: "1588315029754-2dd089d39a1a" },
-];
-const byId = Object.fromEntries(MENU.map(p => [p.id, p]));
-
-/* build your own pizza: a base plus up to MAX_TOPS toppings; it goes to the cart as "own:salame+olive" */
-const BASE = 32, MAX_TOPS = 5, OWN_IMG = "1604068549290-dea0e4a305ca";
-const TOPS = {
-  salame: { price: 6, c: "#b3222c" }, prosciutto: { price: 8, c: "#e08a8f" }, cipolla: { price: 3, c: "#b05a8a" }, funghi: { price: 4, c: "#dcc6a6" },
-  olive: { price: 4, c: "#2a2520" }, peperoncino: { price: 3, c: "#3d8b2a" }, pomodorini: { price: 4, c: "#e0301e" }, rucola: { price: 4, c: "#5a9a35" },
-};
-function item(id) {
-  if (Object.hasOwn(byId, id)) return byId[id];
-  const m = /^own:([a-z+]*)$/.exec(id);
-  if (!m) return null;
-  const tops = m[1] ? m[1].split("+") : [];
-  if (tops.length > MAX_TOPS || !tops.every(k => Object.hasOwn(TOPS, k))) return null;
-  if (id !== "own:" + Object.keys(TOPS).filter(k => tops.includes(k)).join("+")) return null; // no doubles, fixed order
-  return { id, tops, img: OWN_IMG, price: BASE + tops.reduce((s, k) => s + TOPS[k].price, 0) };
-}
-const nameOf = (p, tr = t) => (p.tops ? `${tr("b.name")} (${p.tops.length ? p.tops.map(k => tr("top." + k)).join(", ") : tr("b.plain")})` : p.name);
-const zl = n => `${n} zł`;
-const $ = (s, el = document) => el.querySelector(s);
-const $$ = (s, el = document) => [...el.querySelectorAll(s)];
-
-/* language: saved choice, else browser language, else Polish */
-const LANGS = Object.keys(I18N);
-let lang = (() => {
-  try { const s = localStorage.getItem("zar-lang"); if (LANGS.includes(s)) return s; } catch {}
-  for (const l of navigator.languages || []) { const c = l.slice(0, 2).toLowerCase(); if (LANGS.includes(c)) return c; }
-  return "pl";
-})();
-const t = (key, vars = {}) => (I18N[lang][key] ?? I18N.pl[key] ?? key).replace(/\{(\w+)\}/g, (_, k) => vars[k]);
-// order goes to Polish staff, so the WhatsApp message always uses Polish
-const tPl = (key, vars = {}) => I18N.pl[key].replace(/\{(\w+)\}/g, (_, k) => vars[k]);
-
-/* cart state, kept between visits */
-let cart = {};
-try { cart = JSON.parse(localStorage.getItem("zar-cart")); } catch {}
-if (!cart || typeof cart !== "object" || Array.isArray(cart)) cart = {};
-for (const id in cart) { const q = Math.min(99, Math.floor(Number(cart[id]))); if (item(id) && q > 0) cart[id] = q; else delete cart[id]; }
-const save = () => { try { localStorage.setItem("zar-cart", JSON.stringify(cart)); } catch {} };
-const itemsCount = () => Object.values(cart).reduce((a, b) => a + b, 0);
-const subtotal = () => Object.entries(cart).reduce((s, [id, q]) => s + item(id).price * q, 0);
-const mode = () => $('input[name="mode"]:checked').value;
-const fee = () => (mode() === "delivery" && subtotal() > 0 && subtotal() < FREE_FROM ? DELIVERY_FEE : 0);
-
-/* menu */
-const grid = $("#menu-grid");
-const addLabel = done => `<i class="ph ph-${done ? "check" : "plus"}" aria-hidden="true"></i>${t(done ? "added" : "add")}`;
-function renderMenu() {
-  const filter = $('.chip[aria-pressed="true"]').dataset.filter;
-  grid.innerHTML = MENU.map(p => `
-    <article class="pizza" data-tilt="7" data-tags="${p.tags.join(" ")}"${filter === "all" || p.tags.includes(filter) ? "" : " hidden"}>
-      <div class="ph-wrap"><img src="${img(p.img)}" alt="Pizza ${p.name}" loading="lazy" width="600" height="600"></div>
-      <div class="pizza-body">
-        <h3>${p.name}${p.tags.includes("ostre") ? ` <i class="ph ph-pepper tag-hot" role="img" aria-label="${t("hot.aria")}"></i>` : ""}</h3>
-        <p>${t("desc." + p.id)}</p>
-        <div class="pizza-foot">
-          <span class="price">${zl(p.price)}</span>
-          <button class="btn btn-primary add" type="button" data-add="${p.id}" aria-label="${t("add.aria", { name: p.name })}">${addLabel(false)}</button>
-        </div>
-      </div>
-    </article>`).join("") + `<p class="empty-filter" hidden>${t("menu.none")}</p>`;
-}
-$$(".chip").forEach(chip => chip.addEventListener("click", () => {
-  const f = chip.dataset.filter;
-  $$(".chip").forEach(c => c.setAttribute("aria-pressed", String(c === chip)));
-  let shown = 0;
-  $$(".pizza", grid).forEach(card => {
-    const ok = f === "all" || card.dataset.tags.split(" ").includes(f);
-    card.hidden = !ok; shown += ok;
-  });
-  $(".empty-filter", grid).hidden = shown > 0;
-}));
-grid.addEventListener("click", e => {
-  const btn = e.target.closest("[data-add]");
-  if (!btn) return;
-  cart[btn.dataset.add] = (cart[btn.dataset.add] || 0) + 1;
-  save(); render();
-  btn.classList.add("done");
-  btn.innerHTML = addLabel(true);
-  clearTimeout(btn._t);
-  btn._t = setTimeout(() => { btn.classList.remove("done"); btn.innerHTML = addLabel(false); }, 1200);
-  $$("[data-count]").forEach(c => { c.classList.remove("bump"); void c.offsetWidth; c.classList.add("bump"); });
-});
-
-/* opening hours */
-const pad = n => String(n).padStart(2, "0");
-const hhmm = m => `${pad(Math.floor(m / 60))}:${pad(m % 60)}`;
-function statusText(now = new Date(), tr = t) {
-  const h = HOURS[now.getDay()], mins = now.getHours() * 60 + now.getMinutes();
-  if (h && mins >= h[0] * 60 && mins < h[1] * 60) return { open: true, text: tr("status.open", { t: hhmm(h[1] * 60) }) };
-  for (let i = 0; i < 8; i++) {
-    const d = new Date(now); d.setDate(now.getDate() + i);
-    const dh = HOURS[d.getDay()];
-    if (!dh || (i === 0 && mins >= dh[0] * 60)) continue;
-    const when = i === 0 ? tr("when.today") : i === 1 ? tr("when.tomorrow") : tr("day." + d.getDay());
-    return { open: false, text: tr("status.closedAt", { when, t: hhmm(dh[0] * 60) }) };
-  }
-  return { open: false, text: tr("status.closed") };
-}
-function slots(now = new Date()) {
-  const h = HOURS[now.getDay()];
-  if (!h) return [];
-  const mins = now.getHours() * 60 + now.getMinutes();
-  const last = h[1] * 60 - LAST_ORDER_MIN;
-  if (mins > last) return [];
-  const out = [];
-  if (mins >= h[0] * 60) out.push({ value: "asap", key: "slot.asap" });
-  for (let m = Math.max(h[0] * 60 + 30, Math.ceil((mins + 45) / 15) * 15); m <= h[1] * 60 - 15; m += 15) out.push({ value: hhmm(m), key: "slot.at" });
-  return out;
-}
-function paintStatus() {
-  const s = statusText(), el = $("[data-status]");
-  el.textContent = s.text;
-  el.classList.toggle("open", s.open);
-}
-
-/* cart drawer */
-const dlg = $("dialog.cart"), form = $("form", dlg);
-function render() {
-  const n = itemsCount(), sub = subtotal(), total = sub + fee();
-  $$("[data-count]").forEach(c => (c.textContent = n));
-  $("[data-bar-total]").textContent = zl(total);
-  $("[data-bar]").classList.toggle("show", n > 0);
-  $("[data-lines]").innerHTML = Object.entries(cart).map(([id, q]) => {
-    const p = item(id), name = nameOf(p);
-    return `<div class="line">
-      <img src="${img(p.img, 120)}" alt="" width="56" height="56">
-      <div><strong>${name}</strong><small>${t("line.each", { p: zl(p.price) })}</small></div>
-      <div class="qty">
-        <button class="icon-btn" type="button" data-dec="${id}" aria-label="${t("line.dec", { name })}"><i class="ph ph-minus" aria-hidden="true"></i></button>
-        <output aria-label="${t("line.qty", { name })}">${q}</output>
-        <button class="icon-btn" type="button" data-inc="${id}" aria-label="${t("line.inc", { name })}"><i class="ph ph-plus" aria-hidden="true"></i></button>
-      </div>
-    </div>`;
-  }).join("");
-  const sent = !$("[data-sent]").hidden;
-  $("[data-empty]").hidden = n > 0 || sent;
-  $("[data-details]").hidden = n === 0;
-  $("[data-foot]").hidden = n === 0;
-  $("[data-address]").hidden = mode() !== "delivery";
-  $("[data-subtotal]").textContent = zl(sub);
-  $("[data-fee]").textContent = mode() === "delivery" ? (fee() ? zl(fee()) : t("sum.free")) : t("sum.pickup");
-  $("[data-total]").textContent = zl(total);
-}
-function fillSlots() {
-  const sel = $("#f-time"), prev = sel.value, list = slots();
-  sel.innerHTML = list.length
-    ? list.map(s => `<option value="${s.value}">${t(s.key, { t: s.value })}</option>`).join("")
-    : `<option value="">${t("slot.none")}</option>`;
-  if (list.some(s => s.value === prev)) sel.value = prev;
-}
-$$("[data-open-cart]").forEach(b => b.addEventListener("click", () => {
-  $("[data-sent]").hidden = true;
-  fillSlots(); render(); hideError();
-  dlg.showModal();
-}));
-dlg.addEventListener("click", e => {
-  if (e.target === dlg) return dlg.close();
-  if (e.target.closest("[data-close]")) {
-    dlg.close();
-    if (e.target.closest("[data-goto-menu]")) $("#menu").scrollIntoView();
-    return;
-  }
-  const inc = e.target.closest("[data-inc]"), dec = e.target.closest("[data-dec]");
-  if (inc) cart[inc.dataset.inc] = Math.min(99, cart[inc.dataset.inc] + 1);
-  if (dec && --cart[dec.dataset.dec] <= 0) delete cart[dec.dataset.dec];
-  if (inc || dec) {
-    const which = inc ? "inc" : "dec", id = (inc || dec).dataset[which];
-    save(); render();
-    ($(`[data-${which}="${id}"]`, dlg) || $(`[data-inc="${id}"]`, dlg) || $("[data-close]", dlg)).focus();
-  }
-});
-form.addEventListener("change", e => { if (e.target.name === "mode") { render(); hideError(); } });
-
-const errEl = $("[data-error]");
-function hideError() { errEl.hidden = true; $$("[aria-invalid]", form).forEach(el => el.removeAttribute("aria-invalid")); }
-function fail(msg, field) {
-  errEl.textContent = msg; errEl.hidden = false;
-  if (field) { field.setAttribute("aria-invalid", "true"); field.focus(); }
-  return false;
-}
-function validate() {
-  hideError();
-  if (!itemsCount()) return fail(t("cart.empty"));
-  const f = form.elements;
-  if (mode() === "delivery") {
-    if (!f.address.value.trim()) return fail(t("err.address"), f.address);
-    if (subtotal() < MIN_DELIVERY) return fail(t("err.min", { n: MIN_DELIVERY }));
-  }
-  if (!f.name.value.trim()) return fail(t("err.name"), f.name);
-  if (!/^\+?[\d\s()-]{9,20}$/.test(f.phone.value.trim()) || f.phone.value.replace(/\D/g, "").length < 9) return fail(t("err.phone"), f.phone);
-  if (f.time.value && !slots().some(s => s.value === f.time.value)) { fillSlots(); if (f.time.value) return fail(t("err.slot"), f.time); }
-  if (!f.time.value) {
-    const h = HOURS[new Date().getDay()];
-    return fail(statusText().open && h ? t("err.late", { t: hhmm(h[1] * 60 - LAST_ORDER_MIN) }) : t("err.closed", { status: statusText().text }), f.time);
-  }
-  return true;
-}
-form.addEventListener("submit", e => {
-  e.preventDefault();
-  if (!validate()) return;
-  const f = form.elements;
-  const time = f.time.value === "asap" ? tPl("slot.asap") : tPl("slot.at", { t: f.time.value });
-  const msg = [
-    "Zamówienie ze strony Żar",
-    ...Object.entries(cart).map(([id, q]) => `${q} × ${nameOf(item(id), tPl)} (${zl(item(id).price * q)})`),
-    mode() === "delivery" ? `Dowóz: ${f.address.value.trim()} (${fee() ? zl(fee()) : "gratis"})` : "Odbiór osobisty",
-    `Godzina: ${time}`,
-    `Razem: ${zl(subtotal() + fee())}`,
-    `Imię: ${f.name.value.trim()}`,
-    `Telefon: ${f.phone.value.trim()}`,
-    f.notes.value.trim() && `Uwagi: ${f.notes.value.trim()}`,
-    lang !== "pl" && `Język klienta: ${lang === "uk" ? "UA" : lang.toUpperCase()}`,
-  ].filter(Boolean).join("\n");
-  window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
-  cart = {}; save();
-  form.reset();
-  $("[data-sent]").hidden = false;
-  render();
-  $("[data-sent] [data-close]").focus();
-});
-
-/* builder panel; builder3d.js listens to the same events and drops the toppings on the 3D pizza */
-let tops = (window.pizzaTops = []);
-function paintBuilder() {
-  const full = tops.length >= MAX_TOPS;
-  $("[data-tops]").innerHTML = Object.entries(TOPS).map(([k, v]) => {
-    const on = tops.includes(k);
-    return `<button class="tp" type="button" data-top="${k}" aria-pressed="${on}" style="--c:${v.c}"${full && !on ? " disabled" : ""}><span class="sw" aria-hidden="true"></span>${t("top." + k)}<span class="pr">+${zl(v.price)}</span></button>`;
-  }).join("");
-  $("[data-b-sub]").textContent = t("b.sub", { base: BASE, max: MAX_TOPS });
-  $("[data-b-price]").textContent = zl(item(ownId()).price);
-  $("[data-b-count]").textContent = full ? t("b.max", { max: MAX_TOPS }) : t("b.count", { n: tops.length, max: MAX_TOPS });
-}
-const ownId = () => "own:" + Object.keys(TOPS).filter(k => tops.includes(k)).join("+");
-function setTops(next) {
-  tops = window.pizzaTops = next;
-  paintBuilder();
-  dispatchEvent(new CustomEvent("pizza:tops", { detail: tops }));
-}
-$("[data-tops]").addEventListener("click", e => {
-  const b = e.target.closest("[data-top]");
-  if (!b || b.disabled) return;
-  const k = b.dataset.top;
-  setTops(tops.includes(k) ? tops.filter(x => x !== k) : [...tops, k]);
-  $(`[data-top="${k}"]`).focus(); // the buttons are redrawn; keep keyboard focus on the same one
-});
-$("[data-b-reset]").addEventListener("click", () => setTops([]));
-$("[data-b-add]").addEventListener("click", e => {
-  const id = ownId(), btn = e.currentTarget;
-  cart[id] = (cart[id] || 0) + 1;
-  save(); render();
-  dispatchEvent(new CustomEvent("pizza:added"));
-  btn.classList.add("done");
-  btn.innerHTML = `<i class="ph ph-check" aria-hidden="true"></i><span data-i18n="added">${t("added")}</span>`;
-  clearTimeout(btn._t);
-  btn._t = setTimeout(() => { btn.classList.remove("done"); btn.innerHTML = `<i class="ph ph-plus" aria-hidden="true"></i><span data-i18n="b.add">${t("b.add")}</span>`; }, 1200);
-  $$("[data-count]").forEach(c => { c.classList.remove("bump"); void c.offsetWidth; c.classList.add("bump"); });
-});
-
-/* apply language to static text, then re-render dynamic parts */
-function applyLang(code) {
-  lang = code;
-  try { localStorage.setItem("zar-lang", code); } catch {}
-  document.documentElement.lang = code;
-  document.title = t("meta.title");
-  $('meta[name="description"]').content = t("meta.desc");
-  $("#lang").value = code;
-  $$("[data-i18n]").forEach(el => (el.textContent = t(el.dataset.i18n)));
-  $$("[data-i18n-html]").forEach(el => (el.innerHTML = t(el.dataset.i18nHtml)));
-  $$("[data-i18n-attr]").forEach(el => el.dataset.i18nAttr.split(",").forEach(pair => {
-    const [attr, key] = pair.split(":");
-    el.setAttribute(attr, t(key));
-  }));
-  renderMenu(); paintBuilder(); paintStatus(); fillSlots(); render();
-  if (!errEl.hidden) validate();
-}
-$("#lang").addEventListener("change", e => applyLang(e.target.value));
-
-/* reveal on scroll */
-const io = new IntersectionObserver(entries => entries.forEach(en => {
-  if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); }
-}), { threshold: .15 });
-$$("[data-reveal]").forEach(el => io.observe(el));
-
-applyLang(lang);
-setInterval(paintStatus, 60000);
-</script>
+<script type="module" src="embers.js"></script>
 </body>
 </html>
